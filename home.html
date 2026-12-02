@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Home - Ngaji Quest</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+
+<body class="home-page">
+
+  <main class="home-card">
+
+    <a href="index.html" class="auth-brand">
+      <span class="brand-symbol">NQ</span>
+      <span>Ngaji Quest</span>
+    </a>
+
+    <span class="eyebrow">AREA GURU</span>
+
+    <h1>Selamat datang!</h1>
+
+    <p>
+      Kamu berhasil masuk ke sistem Ngaji Quest.
+      Halaman ini nantinya akan menjadi pusat pengelolaan santri,
+      kuis, poin, dan hadiah.
+    </p>
+
+    <p><strong>Akun yang sedang login:</strong></p>
+
+    <div class="account-email" id="accountEmail">
+      Memeriksa akun...
+    </div>
+
+    <button type="button" id="logoutButton" class="logout-button">
+      Keluar
+    </button>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/guard.js"></script>
+
+</body>
+</html>
