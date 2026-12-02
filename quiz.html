@@ -170,7 +170,32 @@
   </div>
 
   <div class="presentation-screen" id="presentationScreen">
-    <header class="presentation-top"><div class="presentation-brand"><span class="quiz-brand-mark">NQ</span><span>Ngaji<span>Quest</span></span></div><div class="presentation-progress"><span id="presentationProgressText">Pertanyaan 1 dari 5</span><div><i id="presentationProgressBar"></i></div></div><button class="presentation-exit" id="exitPresentation">✕ Keluar</button></header>
+   
+<header class="presentation-top">
+  <div class="presentation-brand">
+    <span class="quiz-brand-mark">NQ</span>
+    <span>Ngaji<span>Quest</span></span>
+  </div>
+
+  <div class="presentation-progress">
+    <span id="presentationProgressText">Pertanyaan 1 dari 5</span>
+    <div><i id="presentationProgressBar"></i></div>
+  </div>
+
+  <div class="presentation-tools">
+    <select id="presentationRatio" aria-label="Rasio layar">
+      <option value="16-9">16:9</option>
+      <option value="4-3">4:3</option>
+    </select>
+    <button class="presentation-fullscreen" id="presentationFullscreen" type="button">
+      ⛶ Layar Penuh
+    </button>
+    <button class="presentation-exit" id="exitPresentation" type="button">
+      ✕ Keluar
+    </button>
+  </div>
+</header>
+
     <main class="presentation-main">
       <div class="presentation-kicker" id="presentationQuizTitle">SESI PEMBELAJARAN</div>
       <div class="presentation-number" id="presentationNumber">PERTANYAAN 01</div>
