@@ -1,0 +1,333 @@
+
+/* NGAJI QUEST - QUIZ & MEETING FRONTEND DEMO */
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const KEY = "ngaji-quest-quiz-demo-v1";
+
+  const demoQuizzes = [
+    {id:"q1",title:"Hafalan Surat Pendek",category:"Al-Qur'an",duration:10,description:"Latihan hafalan surat Ad-Duha sampai An-Nas, dengan fokus pada ketepatan ayat.",questions:[
+      {id:"a1",text:"Surat apakah yang berada setelah surat Al-Lail?",type:"multiple",options:["Ad-Duha","Al-Balad","Asy-Syams","Al-Fajr"],correct:0,points:5,clue:"Perhatikan urutan surat dalam Juz 30.",explanation:"Surat Ad-Duha berada setelah Al-Lail."},
+      {id:"a2",text:"Berapa jumlah ayat dalam surat Al-Ikhlas?",type:"multiple",options:["3 ayat","4 ayat","5 ayat","6 ayat"],correct:1,points:5,clue:"Surat ini termasuk surat pendek.",explanation:"Surat Al-Ikhlas terdiri dari empat ayat."},
+      {id:"a3",text:"Surat An-Nas merupakan surat terakhir dalam Al-Qur'an.",type:"truefalse",options:["Benar","Salah"],correct:0,points:5,clue:"Ingat urutan mushaf.",explanation:"An-Nas adalah surat ke-114."}
+    ]},
+    {id:"q2",title:"Tajwid Dasar",category:"Tajwid",duration:10,description:"Mengenal hukum bacaan nun sukun dan tanwin.",questions:[
+      {id:"b1",text:"Ada berapa huruf Izhar Halqi?",type:"multiple",options:["4 huruf","5 huruf","6 huruf","7 huruf"],correct:2,points:5,clue:"Huruf-huruf ini keluar dari tenggorokan.",explanation:"Huruf Izhar Halqi ada enam."},
+      {id:"b2",text:"Idgham Bighunnah dibaca dengan dengung.",type:"truefalse",options:["Benar","Salah"],correct:0,points:5,clue:"Perhatikan kata bighunnah.",explanation:"Bighunnah berarti dengan dengung."}
+    ]},
+    {id:"q3",title:"Kisah Nabi Sulaiman",category:"Kisah Nabi",duration:15,description:"Mengenal kisah Nabi Sulaiman, burung Hud-hud, dan Ratu Bilqis.",questions:[
+      {id:"c1",text:"Hewan apakah yang membawa berita kepada Nabi Sulaiman tentang negeri Saba?",type:"multiple",options:["Semut","Hud-hud","Unta","Ikan"],correct:1,points:5,clue:"Hewan ini termasuk jenis burung.",explanation:"Burung Hud-hud membawa kabar dari negeri Saba."}
+    ]},
+    {id:"q4",title:"Kisah Nabi Yunus",category:"Kisah Nabi",duration:10,description:"Mempelajari kisah Nabi Yunus dan doa ketika berada dalam perut ikan.",questions:[
+      {id:"d1",text:"Nabi Yunus ditelan oleh hewan laut apa?",type:"multiple",options:["Paus","Ikan besar","Hiu","Lumba-lumba"],correct:1,points:5,clue:"Al-Qur'an menyebutnya sebagai ikan besar.",explanation:"Nabi Yunus ditelan ikan besar atas izin Allah."}
+    ]}
+  ];
+
+  let quizzes = loadData();
+  let selectedId = quizzes[0]?.id || null;
+  let currentPresentation = null;
+  let currentQuestionIndex = 0;
+  let answerVisible = false;
+  let history = [
+    {title:"Hafalan Surat Pendek",date:"2 Desember 2026",participants:6,status:"Selesai"},
+    {title:"Tajwid Dasar",date:"30 November 2026",participants:5,status:"Selesai"},
+    {title:"Kisah Nabi Sulaiman",date:"28 November 2026",participants:6,status:"Selesai"}
+  ];
+
+  function loadData(){
+    try{
+      const saved=localStorage.getItem(KEY);
+      return saved?JSON.parse(saved):demoQuizzes.map(q=>({...q,questions:q.questions.map(x=>({...x,options:[...x.options]}))}));
+    }catch{return demoQuizzes.map(q=>({...q,questions:q.questions.map(x=>({...x,options:[...x.options]}))}));}
+  }
+  function save(){localStorage.setItem(KEY,JSON.stringify(quizzes));}
+  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function toast(msg,type="success"){
+    const n=document.createElement("div");n.className="quiz-toast "+type;n.textContent=msg;$("#quizToastRegion").appendChild(n);setTimeout(()=>n.remove(),3000);
+  }
+  function selected(){return quizzes.find(q=>q.id===selectedId)||null;}
+  function categoryClass(c){return c==="Tajwid"?"tajwid":c==="Kisah Nabi"?"nabi":c==="Umum"?"umum":"";}
+  function categoryIcon(c){return c==="Tajwid"?"۞":c==="Kisah Nabi"?"☾":c==="Umum"?"✧":"۩";}
+
+  function render(){
+    const query=$("#quizSearch").value.trim().toLowerCase();
+    const category=$("#quizCategoryFilter").value;
+    const visible=quizzes.filter(q=>q.title.toLowerCase().includes(query)&&(category==="all"||q.category===category));
+    $("#quizCardList").innerHTML=visible.length?visible.map(q=>`
+      <button class="quiz-library-card ${q.id===selectedId?"selected":""}" data-quiz="${esc(q.id)}">
+        <span class="quiz-card-icon ${categoryClass(q.category)}">${categoryIcon(q.category)}</span>
+        <span class="quiz-card-copy"><strong>${esc(q.title)}</strong><small>${esc(q.category)} · ${q.questions.length} pertanyaan · ${q.duration} menit</small></span>
+        <span class="quiz-card-arrow">›</span>
+      </button>`).join(""):`<div class="quiz-empty"><strong>Kuis tidak ditemukan</strong>Coba kata kunci atau kategori lain.</div>`;
+
+    $("#quizTotalCount").textContent=quizzes.length;
+    $("#questionTotalCount").textContent=quizzes.reduce((n,q)=>n+q.questions.length,0);
+    renderSelected();
+    renderHistory();
+  }
+
+  function renderSelected(){
+    const q=selected();
+    const controls=["startQuizButton","manageQuestionsButton","editQuizButton","addQuestionQuick","quizMoreButton"];
+    controls.forEach(id=>$("#"+id).disabled=!q);
+    if(!q){
+      $("#selectedQuizTitle").textContent="Pilih sebuah kuis";
+      $("#selectedQuizMeta").textContent="Pilih kuis di daftar untuk melihat detailnya.";
+      $("#selectedQuizDescription").textContent="Detail materi dan pertanyaan akan tampil di sini.";
+      $("#selectedQuestionCount").textContent="0";$("#selectedQuizDuration").textContent="-";
+      $("#selectedQuizPoints").textContent="5";$("#previewCount").textContent="0 soal";
+      $("#questionPreviewList").innerHTML='<div class="quiz-empty-small">Belum ada kuis yang dipilih.</div>';
+      return;
+    }
+    $("#selectedQuizTitle").textContent=q.title;
+    $("#selectedQuizMeta").innerHTML=`<span class="category-pill">${esc(q.category)}</span><small>• Dibuat oleh Guru</small>`;
+    $("#selectedQuizDescription").textContent=q.description||"Belum ada deskripsi kuis.";
+    $("#selectedQuestionCount").textContent=q.questions.length;
+    $("#selectedQuizDuration").textContent=q.duration+" mnt";
+    $("#selectedQuizPoints").textContent=q.questions[0]?.points??5;
+    $("#previewCount").textContent=q.questions.length+" soal";
+    $("#questionPreviewList").innerHTML=q.questions.length?q.questions.map((x,i)=>`
+      <div class="question-preview-item"><span class="question-preview-number">${i+1}</span><span class="question-preview-copy"><strong>${esc(x.text)}</strong><small>${x.type==="multiple"?"Pilihan ganda":x.type==="truefalse"?"Benar / Salah":"Jawaban singkat"} · ${x.points} poin</small></span></div>
+    `).join(""):'<div class="quiz-empty-small">Belum ada pertanyaan. Tambahkan pertanyaan pertama.</div>';
+  }
+
+  function renderHistory(){
+    $("#sessionHistoryBody").innerHTML=history.length?history.map(h=>`
+      <tr><td>${esc(h.title)}</td><td>${esc(h.date)}</td><td>${h.participants} santri</td><td><span class="session-status">${esc(h.status)}</span></td></tr>
+    `).join(""):'<tr><td colspan="4">Belum ada riwayat pertemuan.</td></tr>';
+  }
+
+  function openModal(id){$("#"+id).classList.add("open");}
+  function closeModal(id){$("#"+id).classList.remove("open");}
+  function openQuizForm(q){
+    $("#quizForm").reset();
+    $("#quizEditId").value=q?.id||"";
+    $("#quizFormTitle").textContent=q?"Edit Informasi Kuis":"Buat Kuis Baru";
+    $("#quizTitleInput").value=q?.title||"";
+    $("#quizCategoryInput").value=q?.category||"Al-Qur'an";
+    $("#quizDurationInput").value=String(q?.duration||10);
+    $("#quizDescriptionInput").value=q?.description||"";
+    openModal("quizFormModal");
+    setTimeout(()=>$("#quizTitleInput").focus(),100);
+  }
+
+  function saveQuiz(e){
+    e.preventDefault();
+    const id=$("#quizEditId").value;
+    const data={title:$("#quizTitleInput").value.trim(),category:$("#quizCategoryInput").value,duration:Number($("#quizDurationInput").value),description:$("#quizDescriptionInput").value.trim()};
+    if(!data.title)return toast("Judul kuis wajib diisi.","error");
+    if(id){
+      const q=quizzes.find(x=>x.id===id);Object.assign(q,data);toast("Informasi kuis diperbarui.");
+    }else{
+      const q={id:"q"+Date.now(),...data,questions:[]};quizzes.unshift(q);selectedId=q.id;toast("Kuis baru berhasil dibuat.");
+    }
+    save();render();closeModal("quizFormModal");
+  }
+
+  function optionsMarkup(type,existing){
+    const opts=type==="truefalse"?["Benar","Salah"]:type==="multiple"?["","","",""]:[];
+    const values=existing?.options||opts;
+    if(!values.length){$("#questionOptionsArea").style.display="none";return;}
+    $("#questionOptionsArea").style.display="block";
+    $("#questionOptionsInputs").innerHTML=values.map((v,i)=>`
+      <label class="answer-option-field"><input type="radio" name="correctAnswer" value="${i}" ${existing?.correct===i||(!existing&&i===0)?"checked":""}><input type="text" class="option-text" value="${esc(v)}" placeholder="Pilihan ${String.fromCharCode(65+i)}" ${type==="truefalse"?"readonly":""} required><small>${String.fromCharCode(65+i)}</small></label>
+    `).join("");
+  }
+
+  function openQuestionForm(question){
+    const q=selected();if(!q)return;
+    $("#questionForm").reset();
+    $("#questionEditId").value=question?.id||"";
+    $("#questionFormTitle").textContent=question?"Edit Pertanyaan":"Tambah Pertanyaan";
+    $("#questionTextInput").value=question?.text||"";
+    $("#questionTypeInput").value=question?.type||"multiple";
+    $("#questionPointsInput").value=question?.points??5;
+    $("#questionClueInput").value=question?.clue||"";
+    $("#questionExplanationInput").value=question?.explanation||"";
+    optionsMarkup($("#questionTypeInput").value,question);
+    openModal("questionFormModal");
+  }
+
+  function saveQuestion(e){
+    e.preventDefault();
+    const q=selected();if(!q)return;
+    const type=$("#questionTypeInput").value;
+    const fields=[...document.querySelectorAll(".option-text")];
+    const options=fields.map(x=>x.value.trim());
+    const correct=Number(document.querySelector('input[name="correctAnswer"]:checked')?.value||0);
+    if(type!=="short"&&options.some(x=>!x)){toast("Lengkapi semua pilihan jawaban.","error");return;}
+    const data={
+      id:$("#questionEditId").value||"p"+Date.now(),
+      text:$("#questionTextInput").value.trim(),type,
+      options:type==="short"?[]:options,
+      correct:type==="short"?null:correct,
+      points:Math.max(1,Number($("#questionPointsInput").value)||5),
+      clue:$("#questionClueInput").value.trim(),
+      explanation:$("#questionExplanationInput").value.trim()
+    };
+    if(!data.text){toast("Pertanyaan wajib diisi.","error");return;}
+    const oldIndex=q.questions.findIndex(x=>x.id===data.id);
+    if(oldIndex>=0){q.questions[oldIndex]=data;toast("Pertanyaan diperbarui.");}
+    else{q.questions.push(data);toast("Pertanyaan berhasil ditambahkan.");}
+    save();render();closeModal("questionFormModal");
+  }
+
+  function manageQuestions(){
+    const q=selected();if(!q)return;
+    if(!q.questions.length){openQuestionForm();return;}
+    const choice=prompt("Kelola pertanyaan:\nKetik nomor pertanyaan untuk mengedit.\nKetik T untuk tambah pertanyaan.\nKetik H diikuti nomor untuk hapus.\n\n"+q.questions.map((x,i)=>(i+1)+". "+x.text).join("\n"));
+    if(choice===null)return;
+    const value=choice.trim().toUpperCase();
+    if(value==="T"){openQuestionForm();return;}
+    if(value.startsWith("H")){
+      const n=Number(value.slice(1))-1;
+      if(q.questions[n]&&confirm("Hapus pertanyaan ini?")){q.questions.splice(n,1);save();render();toast("Pertanyaan dihapus.");}
+      return;
+    }
+    const n=Number(value)-1;
+    if(q.questions[n])openQuestionForm(q.questions[n]);
+    else toast("Nomor pertanyaan tidak valid.","error");
+  }
+
+  function editSelected(){const q=selected();if(q)openQuizForm(q);}
+  function deleteSelected(){
+    const q=selected();if(!q)return;
+    if(!confirm('Hapus kuis "'+q.title+'" beserta semua pertanyaannya?'))return;
+    quizzes=quizzes.filter(x=>x.id!==q.id);selectedId=quizzes[0]?.id||null;save();render();toast("Kuis berhasil dihapus.");
+  }
+
+  function setupSession(){
+    const q=selected();if(!q)return;
+    if(!q.questions.length){toast("Tambahkan pertanyaan sebelum memulai sesi.","error");return;}
+    $("#sessionQuizName").textContent=q.title;
+    $("#sessionQuizInfo").textContent=q.questions.length+" pertanyaan · "+q.duration+" menit";
+    $("#sessionNameInput").value="Pertemuan "+(history.length+1);
+    openModal("sessionSetupModal");
+  }
+
+  function startPresentation(e){
+    e.preventDefault();
+    const q=selected();if(!q||!q.questions.length)return;
+    currentPresentation={quiz:q,sessionName:$("#sessionNameInput").value.trim()||"Pertemuan"};
+    currentQuestionIndex=0;answerVisible=false;
+    closeModal("sessionSetupModal");
+    $("#presentationScreen").classList.add("active");
+    renderPresentation();
+  }
+
+  function renderPresentation(){
+    const q=currentPresentation.quiz;
+    const item=q.questions[currentQuestionIndex];
+    const total=q.questions.length;
+    answerVisible=false;
+    $("#presentationQuizTitle").textContent=q.title.toUpperCase();
+    $("#presentationProgressText").textContent="Pertanyaan "+(currentQuestionIndex+1)+" dari "+total;
+    $("#presentationProgressBar").style.width=((currentQuestionIndex+1)/total*100)+"%";
+    $("#presentationNumber").textContent="PERTANYAAN "+String(currentQuestionIndex+1).padStart(2,"0");
+    $("#presentationQuestion").textContent=item.text;
+    $("#presentationClue").textContent=item.clue?"✧ Petunjuk: "+item.clue:"";
+    $("#presentationAnswer").textContent="";
+    $("#presentationOptions").innerHTML=item.type==="short"
+      ?'<div class="presentation-option">✎ Jawaban singkat — minta santri menjawab secara langsung.</div>'
+      :item.options.map((o,i)=>`<div class="presentation-option"><span class="option-letter">${String.fromCharCode(65+i)}</span>${esc(o)}</div>`).join("");
+    $("#previousQuestion").disabled=currentQuestionIndex===0;
+    $("#nextQuestion").textContent=currentQuestionIndex===total-1?"Selesaikan sesi ✓":"Selanjutnya →";
+    $("#revealAnswer").disabled=false;
+  }
+
+  function revealAnswer(){
+    const item=currentPresentation.quiz.questions[currentQuestionIndex];
+    if(answerVisible)return;
+    answerVisible=true;
+    const answer=item.type==="short"?"Jawaban perlu diperiksa oleh guru.":item.options[item.correct];
+    $("#presentationAnswer").textContent="Jawaban benar: "+answer+(item.explanation?" — "+item.explanation:"");
+    $("#revealAnswer").textContent="Jawaban ditampilkan";
+    $("#revealAnswer").disabled=true;
+  }
+
+  function nextQuestion(){
+    if(currentQuestionIndex<currentPresentation.quiz.questions.length-1){currentQuestionIndex++;renderPresentation();}
+    else finishPresentation();
+  }
+  function previousQuestion(){if(currentQuestionIndex>0){currentQuestionIndex--;renderPresentation();}}
+
+  function finishPresentation(){
+    const q=currentPresentation.quiz;
+    history.unshift({title:q.title,date:new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date()),participants:6,status:"Selesai"});
+    history=history.slice(0,8);
+    $("#presentationScreen").classList.remove("active");
+    currentPresentation=null;renderHistory();
+    toast("Mode presentasi selesai. Penilaian belum disimpan dalam demo.");
+  }
+
+  function bind(){
+    $("#createQuizTop").addEventListener("click",()=>openQuizForm());
+    $("#createQuizLibrary").addEventListener("click",()=>openQuizForm());
+    $("#quizForm").addEventListener("submit",saveQuiz);
+    $("#quizSearch").addEventListener("input",render);
+    $("#quizCategoryFilter").addEventListener("change",render);
+    $("#quizCardList").addEventListener("click",e=>{
+      const card=e.target.closest("[data-quiz]");if(!card)return;
+      selectedId=card.dataset.quiz;render();
+    });
+    $("#editQuizButton").addEventListener("click",editSelected);
+    $("#manageQuestionsButton").addEventListener("click",manageQuestions);
+    $("#addQuestionQuick").addEventListener("click",()=>openQuestionForm());
+    $("#questionTypeInput").addEventListener("change",()=>optionsMarkup($("#questionTypeInput").value));
+    $("#questionForm").addEventListener("submit",saveQuestion);
+    $("#startQuizButton").addEventListener("click",setupSession);
+    $("#sessionSetupForm").addEventListener("submit",startPresentation);
+    $("#revealAnswer").addEventListener("click",revealAnswer);
+    $("#nextQuestion").addEventListener("click",nextQuestion);
+    $("#previousQuestion").addEventListener("click",previousQuestion);
+    $("#exitPresentation").addEventListener("click",()=>{
+      if(confirm("Keluar dari mode presentasi?")){$("#presentationScreen").classList.remove("active");currentPresentation=null;}
+    });
+
+    $("#quizMoreButton").addEventListener("click",()=>{
+      const q=selected();if(!q)return;
+      const action=prompt("Pilihan kuis:\n1. Edit informasi\n2. Hapus kuis");
+      if(action==="1")editSelected();
+      if(action==="2")deleteSelected();
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.closeModal)));
+    document.querySelectorAll(".quiz-modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
+
+    $("#quizMenuToggle").addEventListener("click",()=>{$("#quizSidebar").classList.add("open");$("#quizMobileOverlay").classList.add("show");});
+    $("#quizMobileOverlay").addEventListener("click",()=>{$("#quizSidebar").classList.remove("open");$("#quizMobileOverlay").classList.remove("show");});
+
+    $("#quizAccountButton").addEventListener("click",()=>$("#quizAccountMenu").classList.toggle("open"));
+    $("#quizMobileAccount").addEventListener("click",()=>$("#quizAccountMenu").classList.toggle("open"));
+    document.addEventListener("click",e=>{
+      if(!e.target.closest("#quizAccountMenu")&&!e.target.closest("#quizAccountButton")&&!e.target.closest("#quizMobileAccount"))$("#quizAccountMenu").classList.remove("open");
+    });
+
+    $("#quizHelp").addEventListener("click",()=>toast("Pilih kuis, kelola pertanyaan, lalu tekan Mulai Pertemuan."));
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){
+        document.querySelectorAll(".quiz-modal-backdrop.open").forEach(m=>closeModal(m.id));
+        $("#quizSidebar").classList.remove("open");$("#quizMobileOverlay").classList.remove("show");
+      }
+      if($("#presentationScreen").classList.contains("active")){
+        if(e.key==="ArrowRight")nextQuestion();
+        if(e.key==="ArrowLeft")previousQuestion();
+      }
+    });
+
+    const client=window.supabaseClient;
+    if(client){
+      client.auth.getUser().then(({data})=>{
+        const user=data?.user;
+        const email=user?.email||"Akun aktif";
+        const name=user?.user_metadata?.full_name||user?.user_metadata?.name||"Guru Ngaji";
+        $("#quizUserEmail").textContent=email;$("#quizMenuEmail").textContent=email;
+        $("#quizAccountButton").textContent=(name[0]||"G").toUpperCase();
+      });
+    }
+    $("#quizDate").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+    $("#quizYear").textContent=new Date().getFullYear();
+  }
+
+  document.addEventListener("DOMContentLoaded",()=>{bind();render();});
+})();
