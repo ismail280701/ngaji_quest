@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Ngaji Quest</title>
+  <meta name="theme-color" content="#071B3A">
+
+  <title>Masuk Akun | Ngaji Quest</title>
+  <meta name="description" content="Masuk ke Ngaji Quest untuk mengelola pembelajaran Al-Qur'an dan perkembangan santri.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,60 +20,109 @@
 <body class="auth-page">
 
   <main class="auth-container">
-    <section class="auth-card">
+    <section class="auth-shell">
 
-      <a href="index.html" class="auth-brand">
-        <span class="brand-symbol">NQ</span>
-        <span>Ngaji Quest</span>
-      </a>
+      <aside class="auth-showcase">
+        <a href="index.html" class="auth-brand">
+          <span class="brand-symbol">NQ</span>
+          <span>Ngaji Quest</span>
+        </a>
 
-      <div class="auth-heading">
-        <span class="eyebrow">SELAMAT DATANG KEMBALI</span>
-        <h1>Masuk ke akunmu</h1>
-        <p>Kelola pembelajaran dan perkembangan santri dengan lebih menyenangkan.</p>
-      </div>
+        <div class="showcase-content">
+          <span class="showcase-label">LEARN • PLAY • GROW</span>
+          <h2>Belajar Ngaji<br>Jadi Lebih <span>Seru.</span></h2>
+          <p>
+            Kelola pembelajaran, tantang kemampuan santri,
+            dan ciptakan pengalaman mengaji yang lebih menyenangkan.
+          </p>
 
-      <form id="loginForm">
-
-        <div class="form-group">
-          <label for="email">Alamat Email</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="nama@email.com"
-            autocomplete="email"
-            required
-          >
+          <div class="showcase-features">
+            <div class="showcase-feature">
+              <span class="feature-mark">✦</span>
+              Kuis pembelajaran interaktif
+            </div>
+            <div class="showcase-feature">
+              <span class="feature-mark">★</span>
+              Poin dan perkembangan santri
+            </div>
+            <div class="showcase-feature">
+              <span class="feature-mark">♛</span>
+              Hadiah dan prestasi
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Masukkan password"
-            autocomplete="current-password"
-            required
-          >
+        <div class="showcase-footer">
+          Platform pembelajaran untuk guru ngaji dan santri.
+        </div>
+      </aside>
+
+      <section class="auth-panel">
+
+        <div class="auth-heading">
+          <span class="eyebrow">SELAMAT DATANG KEMBALI</span>
+          <h1>Masuk ke akunmu</h1>
+          <p>Masukkan email dan password untuk melanjutkan ke Ngaji Quest.</p>
         </div>
 
-        <div id="loginMessage" class="auth-message" role="status"></div>
+        <form id="loginForm">
 
-        <button type="submit" id="loginButton" class="auth-button">
-          Masuk Sekarang
-        </button>
+          <div class="form-group">
+            <label for="email">Alamat Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              required
+            >
+          </div>
 
-      </form>
+          <div class="form-group">
+            <label for="password">Password</label>
 
-      <div class="auth-footer">
-        Belum memiliki akun?
-        <a href="register.html">Daftar sekarang</a>
-      </div>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              >
 
-      <a href="index.html" class="back-link">
-        ← Kembali ke halaman utama
-      </a>
+              <button
+                type="button"
+                class="toggle-password"
+                data-password-toggle="password"
+                aria-label="Lihat password"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
 
+          <div id="loginMessage" class="auth-message" role="status" aria-live="polite"></div>
+
+          <button type="submit" id="loginButton" class="auth-button">
+            Masuk Sekarang
+          </button>
+
+        </form>
+
+        <div class="auth-footer">
+          Belum memiliki akun?
+          <a href="register.html">Daftar sekarang</a>
+        </div>
+
+        <a href="index.html" class="back-link">
+          ← Kembali ke halaman utama
+        </a>
+
+      </section>
     </section>
 
     <p class="auth-copyright">
