@@ -232,7 +232,8 @@
       :item.options.map((o,i)=>`<div class="presentation-option"><span class="option-letter">${String.fromCharCode(65+i)}</span>${esc(o)}</div>`).join("");
     $("#previousQuestion").disabled=currentQuestionIndex===0;
     $("#nextQuestion").textContent=currentQuestionIndex===total-1?"Selesaikan sesi ✓":"Selanjutnya →";
-    $("#revealAnswer").disabled=false;
+    $("#revealAnswer").disabled = false;
+    $("#revealAnswer").textContent = "Lihat Jawaban";
   }
 
   function revealAnswer(){
@@ -260,7 +261,37 @@
     toast("Mode presentasi selesai. Penilaian belum disimpan dalam demo.");
   }
 
+function setupPresentationDisplay() {
+  const screen = $("#presentationScreen");
+  const ratioSelect = $("#presentationRatio");
+  const fullscreenButton = $("#presentationFullscreen");
+
+  ratioSelect.addEventListener("change", () => {
+    screen.classList.remove("ratio-16-9", "ratio-4-3");
+    screen.classList.add("ratio-" + ratioSelect.value);
+  });
+
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await screen.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      toast("Mode layar penuh tidak didukung browser ini.", "error");
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    fullscreenButton.textContent = document.fullscreenElement
+      ? "⛶ Keluar Fullscreen"
+      : "⛶ Layar Penuh";
+  });
+}
+
   function bind(){
+    setupPresentationDisplay();
     $("#createQuizTop").addEventListener("click",()=>openQuizForm());
     $("#createQuizLibrary").addEventListener("click",()=>openQuizForm());
     $("#quizForm").addEventListener("submit",saveQuiz);
