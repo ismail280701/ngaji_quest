@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071B3A">
+  <title>Quiz & Pertemuan — Ngaji Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/quiz.css">
+</head>
+<body class="quiz-body">
+  <div class="quiz-shell">
+    <aside class="quiz-sidebar" id="quizSidebar">
+      <a class="quiz-brand" href="home.html"><span class="quiz-brand-mark">NQ</span><span>Ngaji<span>Quest</span></span></a>
+      <div class="quiz-side-label">MENU UTAMA</div>
+      <nav class="quiz-side-nav">
+        <a href="home.html" class="quiz-side-link"><span>⌂</span>Dashboard</a>
+        <a href="quiz.html" class="quiz-side-link active"><span>✦</span>Quiz & Pertemuan</a>
+        <a href="settings.html" class="quiz-side-link"><span>⚙</span>Pengaturan <small>SEGERA</small></a>
+      </nav>
+      <div class="quiz-sidebar-bottom">
+        <div class="quiz-side-tip"><span>✧</span><strong>Belajar jadi seru!</strong><p>Buat pengalaman belajar Al-Qur'an yang lebih menyenangkan.</p></div>
+        <div class="quiz-side-user"><span class="quiz-user-avatar">G</span><div><strong>Guru Ngaji</strong><small id="quizUserEmail">Akun aktif</small></div></div>
+      </div>
+    </aside>
+
+    <main class="quiz-main">
+      <header class="quiz-topbar">
+        <div class="quiz-top-left">
+          <button class="quiz-icon-btn quiz-menu-btn" id="quizMenuToggle" aria-label="Buka menu">☰</button>
+          <div><div class="quiz-breadcrumb">Workspace <span>/</span> <strong>Quiz & Pertemuan</strong></div><div class="quiz-mobile-brand">Ngaji<span>Quest</span></div></div>
+        </div>
+        <div class="quiz-top-right">
+          <span class="quiz-date" id="quizDate">Hari ini</span>
+          <button class="quiz-icon-btn" id="quizHelp" aria-label="Bantuan">?</button>
+          <button class="quiz-top-avatar" id="quizAccountButton">G</button>
+        </div>
+      </header>
+
+      <div class="quiz-content">
+        <section class="quiz-page-heading">
+          <div><div class="quiz-eyebrow">PUSAT PEMBELAJARAN</div><h1>Quiz & Pertemuan <span>✦</span></h1><p>Rancang kuis, kelola pertanyaan, dan mulai sesi belajar bersama santri.</p></div>
+          <button class="quiz-primary-btn" id="createQuizTop">＋ Buat Kuis Baru</button>
+        </section>
+
+        <section class="quiz-overview">
+          <article class="quiz-overview-card dark">
+            <div class="quiz-overview-icon">✦</div><small>Total Kuis</small><strong id="quizTotalCount">4</strong><span>Koleksi kuis tersimpan</span>
+          </article>
+          <article class="quiz-overview-card">
+            <div class="quiz-overview-icon blue">▤</div><small>Total Pertanyaan</small><strong id="questionTotalCount">18</strong><span>Dalam semua kuis</span>
+          </article>
+          <article class="quiz-overview-card">
+            <div class="quiz-overview-icon gold">◷</div><small>Pertemuan Selesai</small><strong id="sessionTotalCount">12</strong><span>Riwayat sesi belajar</span>
+          </article>
+          <article class="quiz-overview-card">
+            <div class="quiz-overview-icon green">♙</div><small>Santri Peserta</small><strong id="participantTotalCount">6</strong><span>Data peserta contoh</span>
+          </article>
+        </section>
+
+        <section class="quiz-workspace">
+          <div class="quiz-library panel-quiz">
+            <div class="quiz-panel-heading">
+              <div><div class="quiz-eyebrow">KOLEKSI PEMBELAJARAN</div><h2>Perpustakaan Kuis</h2><p>Pilih kuis untuk melihat detail atau memulai sesi.</p></div>
+              <button class="quiz-outline-btn" id="createQuizLibrary">＋ Buat Kuis</button>
+            </div>
+            <div class="quiz-filter-row">
+              <label class="quiz-search"><span>⌕</span><input type="search" id="quizSearch" placeholder="Cari judul kuis..."></label>
+              <select id="quizCategoryFilter" aria-label="Filter kategori"><option value="all">Semua Materi</option><option value="Al-Qur'an">Al-Qur'an</option><option value="Tajwid">Tajwid</option><option value="Kisah Nabi">Kisah Nabi</option><option value="Umum">Umum</option></select>
+            </div>
+            <div class="quiz-card-list" id="quizCardList"></div>
+          </div>
+
+          <aside class="quiz-detail-column">
+            <section class="panel-quiz selected-quiz-panel" id="selectedQuizPanel">
+              <div class="quiz-panel-heading">
+                <div><div class="quiz-eyebrow">DETAIL KUIS</div><h2 id="selectedQuizTitle">Pilih sebuah kuis</h2></div>
+                <button class="quiz-more-btn" id="quizMoreButton" aria-label="Pilihan kuis">•••</button>
+              </div>
+              <div class="selected-quiz-meta" id="selectedQuizMeta">Pilih kuis di daftar untuk melihat detailnya.</div>
+              <div class="selected-quiz-description" id="selectedQuizDescription">Detail materi dan pertanyaan akan tampil di sini.</div>
+              <div class="selected-quiz-stats">
+                <div><strong id="selectedQuestionCount">0</strong><small>Pertanyaan</small></div>
+                <div><strong id="selectedQuizDuration">-</strong><small>Estimasi</small></div>
+                <div><strong id="selectedQuizPoints">5</strong><small>Poin benar</small></div>
+              </div>
+              <div class="selected-quiz-actions">
+                <button class="quiz-primary-btn full" id="startQuizButton" disabled>▶ Mulai Pertemuan</button>
+                <button class="quiz-outline-btn full" id="manageQuestionsButton" disabled>Kelola Pertanyaan</button>
+                <button class="quiz-text-btn" id="editQuizButton" disabled>✎ Edit informasi kuis</button>
+              </div>
+            </section>
+            <section class="panel-quiz question-preview-panel">
+              <div class="quiz-panel-heading"><div><div class="quiz-eyebrow">PRATINJAU</div><h2>Daftar Pertanyaan</h2></div><span class="preview-count" id="previewCount">0 soal</span></div>
+              <div class="question-preview-list" id="questionPreviewList"><div class="quiz-empty-small">Pilih kuis untuk melihat pertanyaannya.</div></div>
+              <button class="quiz-outline-btn full" id="addQuestionQuick" disabled>＋ Tambah Pertanyaan</button>
+            </section>
+          </aside>
+        </section>
+
+        <section class="panel-quiz session-history">
+          <div class="quiz-panel-heading"><div><div class="quiz-eyebrow">REKAM JEJAK BELAJAR</div><h2>Riwayat Pertemuan</h2><p>Aktivitas sesi pembelajaran terakhir.</p></div><span class="history-mark">◷</span></div>
+          <div class="session-table-wrap"><table class="session-table"><thead><tr><th>Nama Kuis</th><th>Tanggal</th><th>Peserta</th><th>Status</th></tr></thead><tbody id="sessionHistoryBody"></tbody></table></div>
+        </section>
+        <footer class="quiz-footer"><span>© <span id="quizYear">2026</span> Ngaji Quest</span><span>Belajar • Bermain • Berprestasi</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="quiz-mobile-overlay" id="quizMobileOverlay"></div>
+  <nav class="quiz-mobile-nav">
+    <a href="home.html"><span>⌂</span><small>Home</small></a>
+    <a href="quiz.html" class="active"><span>✦</span><small>Quiz</small></a>
+    <a href="settings.html"><span>⚙</span><small>Setting</small></a>
+    <button id="quizMobileAccount"><span>☻</span><small>Akun</small></button>
+  </nav>
+
+  <div class="quiz-modal-backdrop" id="quizFormModal">
+    <section class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizFormTitle">
+      <div class="quiz-modal-head"><div><div class="quiz-eyebrow">KOLEKSI PEMBELAJARAN</div><h2 id="quizFormTitle">Buat Kuis Baru</h2></div><button class="quiz-close" data-close-modal="quizFormModal">×</button></div>
+      <form id="quizForm">
+        <input type="hidden" id="quizEditId">
+        <label class="quiz-field">Judul kuis<input id="quizTitleInput" required maxlength="70" placeholder="Contoh: Hafalan Surat Pendek"></label>
+        <div class="quiz-form-grid">
+          <label class="quiz-field">Kategori<select id="quizCategoryInput"><option>Al-Qur'an</option><option>Tajwid</option><option>Kisah Nabi</option><option>Umum</option></select></label>
+          <label class="quiz-field">Estimasi waktu<select id="quizDurationInput"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option></select></label>
+        </div>
+        <label class="quiz-field">Deskripsi<textarea id="quizDescriptionInput" rows="3" maxlength="220" placeholder="Tuliskan materi atau tujuan kuis..."></textarea></label>
+        <div class="quiz-modal-actions"><button type="button" class="quiz-outline-btn" data-close-modal="quizFormModal">Batal</button><button type="submit" class="quiz-primary-btn">Simpan Kuis</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="quiz-modal-backdrop" id="questionFormModal">
+    <section class="quiz-modal question-modal" role="dialog" aria-modal="true" aria-labelledby="questionFormTitle">
+      <div class="quiz-modal-head"><div><div class="quiz-eyebrow">EDITOR PERTANYAAN</div><h2 id="questionFormTitle">Tambah Pertanyaan</h2></div><button class="quiz-close" data-close-modal="questionFormModal">×</button></div>
+      <form id="questionForm">
+        <input type="hidden" id="questionEditId">
+        <label class="quiz-field">Teks pertanyaan<textarea id="questionTextInput" rows="3" required maxlength="500" placeholder="Tuliskan pertanyaan di sini..."></textarea></label>
+        <div class="quiz-form-grid">
+          <label class="quiz-field">Jenis pertanyaan<select id="questionTypeInput"><option value="multiple">Pilihan ganda</option><option value="truefalse">Benar atau salah</option><option value="short">Jawaban singkat</option></select></label>
+          <label class="quiz-field">Poin benar<input id="questionPointsInput" type="number" min="1" max="100" value="5"></label>
+        </div>
+        <div id="questionOptionsArea">
+          <div class="options-heading">PILIHAN JAWABAN <small>Pilih jawaban yang benar.</small></div>
+          <div id="questionOptionsInputs"></div>
+        </div>
+        <label class="quiz-field">Petunjuk / clue (opsional)<input id="questionClueInput" maxlength="180" placeholder="Contoh: Perhatikan surat Al-'Alaq ayat 13."></label>
+        <label class="quiz-field">Penjelasan jawaban (opsional)<textarea id="questionExplanationInput" rows="2" maxlength="220" placeholder="Penjelasan singkat untuk guru..."></textarea></label>
+        <div class="quiz-modal-actions"><button type="button" class="quiz-outline-btn" data-close-modal="questionFormModal">Batal</button><button type="submit" class="quiz-primary-btn">Simpan Pertanyaan</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="quiz-modal-backdrop" id="sessionSetupModal">
+    <section class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="sessionSetupTitle">
+      <div class="quiz-modal-head"><div><div class="quiz-eyebrow">PERSIAPAN PEMBELAJARAN</div><h2 id="sessionSetupTitle">Mulai Pertemuan</h2></div><button class="quiz-close" data-close-modal="sessionSetupModal">×</button></div>
+      <form id="sessionSetupForm">
+        <div class="session-setup-summary"><span>✦</span><div><strong id="sessionQuizName">Nama kuis</strong><small id="sessionQuizInfo">0 pertanyaan</small></div></div>
+        <label class="quiz-field">Nama pertemuan<input id="sessionNameInput" maxlength="60" placeholder="Contoh: Pertemuan ke-1"></label>
+        <label class="quiz-field">Peserta<select id="sessionParticipantInput"><option value="all">Semua santri (data contoh)</option><option value="selected">Pilih peserta nanti</option></select></label>
+        <div class="session-setup-note">Mode presentasi akan menampilkan pertanyaan satu per satu. Penilaian otomatis belum diaktifkan pada versi demo ini.</div>
+        <div class="quiz-modal-actions"><button type="button" class="quiz-outline-btn" data-close-modal="sessionSetupModal">Batal</button><button type="submit" class="quiz-primary-btn">Mulai Mode Presentasi →</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="presentation-screen" id="presentationScreen">
+    <header class="presentation-top"><div class="presentation-brand"><span class="quiz-brand-mark">NQ</span><span>Ngaji<span>Quest</span></span></div><div class="presentation-progress"><span id="presentationProgressText">Pertanyaan 1 dari 5</span><div><i id="presentationProgressBar"></i></div></div><button class="presentation-exit" id="exitPresentation">✕ Keluar</button></header>
+    <main class="presentation-main">
+      <div class="presentation-kicker" id="presentationQuizTitle">SESI PEMBELAJARAN</div>
+      <div class="presentation-number" id="presentationNumber">PERTANYAAN 01</div>
+      <h1 id="presentationQuestion">Pertanyaan akan tampil di sini.</h1>
+      <div class="presentation-clue" id="presentationClue"></div>
+      <div class="presentation-options" id="presentationOptions"></div>
+      <div class="presentation-answer" id="presentationAnswer"></div>
+      <div class="presentation-controls"><button class="quiz-outline-btn" id="previousQuestion">← Sebelumnya</button><button class="quiz-primary-btn" id="revealAnswer">Lihat Jawaban</button><button class="quiz-primary-btn" id="nextQuestion">Selanjutnya →</button></div>
+    </main>
+    <div class="presentation-bottom">NGaji Quest <span>•</span> Belajar dengan menyenangkan</div>
+  </div>
+
+  <div class="quiz-toast-region" id="quizToastRegion" aria-live="polite"></div>
+  <div class="quiz-account-menu" id="quizAccountMenu"><strong>Guru Ngaji</strong><small id="quizMenuEmail">-</small><button id="quizLogoutButton">↪ Keluar dari akun</button></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/guard.js"></script>
+  <script src="assets/js/quiz.js"></script>
+</body>
+</html>
