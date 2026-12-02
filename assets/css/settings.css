@@ -571,3 +571,417 @@ html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================
+   MOBILE UI REFINEMENT
+   Menyesuaikan tampilan dengan halaman Quiz
+========================================= */
+
+.settings-body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.settings-shell {
+  width: 100%;
+  max-width: 100%;
+}
+
+.settings-main {
+  min-width: 0;
+}
+
+.settings-help-btn {
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: #7D8999;
+  border: 1px solid #E8ECF1;
+  background: white;
+  border-radius: 11px;
+}
+
+@media (max-width: 760px) {
+  .settings-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .settings-topbar {
+    width: 100%;
+    height: 90px;
+    padding: 0 27px;
+    gap: 10px;
+  }
+
+  .settings-top-left {
+    gap: 15px;
+    min-width: 0;
+  }
+
+  .settings-top-right {
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .settings-menu-btn {
+    width: 45px;
+    height: 45px;
+    border: 1px solid #E8ECF1;
+    border-radius: 12px;
+    background: white;
+    font-size: 17px;
+  }
+
+  .settings-mobile-brand {
+    font-size: 19px;
+    letter-spacing: -.7px;
+    white-space: nowrap;
+  }
+
+  .settings-help-btn {
+    width: 45px;
+    height: 45px;
+  }
+
+  .settings-top-avatar {
+    width: 45px;
+    height: 45px;
+    font-size: 15px;
+  }
+
+  .settings-content {
+    width: 100%;
+    max-width: none;
+    padding: 30px 27px 25px;
+    margin: 0;
+  }
+
+  .settings-heading {
+    display: block;
+    margin-bottom: 25px;
+  }
+
+  .settings-heading h1 {
+    font-size: 32px;
+    line-height: 1.25;
+    letter-spacing: -1.2px;
+    margin: 10px 0 9px;
+  }
+
+  .settings-heading p {
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 480px;
+  }
+
+  .settings-version {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 9px;
+  }
+
+  .settings-overview {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+
+  .settings-overview-card {
+    min-width: 0;
+    min-height: 145px;
+    padding: 18px;
+    border-radius: 17px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .settings-overview-card:first-child {
+    grid-column: 1 / -1;
+    min-height: 125px;
+    flex-direction: row;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .overview-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    font-size: 19px;
+  }
+
+  .settings-overview-card small {
+    font-size: 9px;
+  }
+
+  .settings-overview-card strong {
+    font-size: 19px;
+    margin: 7px 0;
+  }
+
+  .settings-overview-card p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .settings-overview-card:first-child strong {
+    font-size: 16px;
+  }
+
+  .settings-layout {
+    display: block;
+    width: 100%;
+  }
+
+  .settings-section-menu {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 7px;
+    padding: 9px;
+    margin-bottom: 16px;
+    border-radius: 15px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .settings-section-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-menu-link {
+    flex-shrink: 0;
+    min-height: 43px;
+    padding: 0 13px;
+    font-size: 9px;
+    border-radius: 9px;
+  }
+
+  .section-menu-link.active {
+    background: #F2F4F8;
+    box-shadow: inset 3px 0 var(--s-gold);
+  }
+
+  .settings-sections {
+    width: 100%;
+    gap: 16px;
+  }
+
+  .settings-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 23px 19px;
+    border-radius: 17px;
+    scroll-margin-top: 15px;
+  }
+
+  .settings-panel-heading {
+    margin-bottom: 22px;
+  }
+
+  .settings-panel-heading h2 {
+    font-size: 19px;
+    letter-spacing: -.5px;
+  }
+
+  .settings-panel-heading p {
+    font-size: 10px;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .settings-field {
+    font-size: 10px;
+    gap: 9px;
+  }
+
+  .settings-field input,
+  .settings-field textarea,
+  .settings-field select {
+    min-height: 49px;
+    padding: 13px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+
+  .settings-field textarea {
+    min-height: 95px;
+  }
+
+  .institution-preview {
+    padding: 15px;
+    border-radius: 13px;
+    margin-bottom: 22px;
+  }
+
+  .institution-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .institution-preview strong {
+    font-size: 12px;
+  }
+
+  .institution-preview small {
+    font-size: 9px;
+  }
+
+  .settings-form-footer {
+    margin-top: 22px;
+    gap: 13px;
+  }
+
+  .settings-form-footer button {
+    min-height: 47px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  .save-note {
+    font-size: 9px;
+  }
+
+  .point-setting {
+    min-height: 76px;
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .point-setting-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+  }
+
+  .point-setting strong {
+    font-size: 10px;
+  }
+
+  .point-input-wrap input {
+    width: 65px;
+    height: 40px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .point-info,
+  .member-notice {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .point-info p,
+  .member-notice p {
+    font-size: 9px;
+  }
+
+  .reward-card {
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .reward-emoji {
+    width: 47px;
+    height: 47px;
+    border-radius: 13px;
+  }
+
+  .reward-card-info strong {
+    font-size: 11px;
+  }
+
+  .reward-card-info small {
+    font-size: 9px;
+  }
+
+  .reward-action {
+    padding: 8px 10px;
+    font-size: 8px;
+    border-radius: 7px;
+  }
+
+  .settings-primary-btn,
+  .settings-outline-btn {
+    min-height: 43px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+
+  .settings-mobile-nav {
+    height: 76px;
+    padding: 7px 12px 8px;
+    border-radius: 23px 23px 0 0;
+    box-shadow: 0 -5px 25px rgba(7, 27, 58, .06);
+  }
+
+  .settings-mobile-nav a,
+  .settings-mobile-nav button {
+    gap: 5px;
+  }
+
+  .settings-mobile-nav a span,
+  .settings-mobile-nav button span {
+    font-size: 20px;
+  }
+
+  .settings-mobile-nav small {
+    font-size: 9px;
+  }
+
+  .settings-main {
+    padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 420px) {
+  .settings-topbar {
+    padding: 0 16px;
+  }
+
+  .settings-content {
+    padding: 25px 16px 22px;
+  }
+
+  .settings-heading h1 {
+    font-size: 29px;
+  }
+
+  .settings-overview-card {
+    padding: 14px;
+  }
+
+  .settings-panel {
+    padding: 19px 14px;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-full {
+    grid-column: auto;
+  }
+
+  .point-setting {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .point-input-wrap input {
+    width: 57px;
+  }
+}
