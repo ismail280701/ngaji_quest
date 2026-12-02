@@ -325,6 +325,9 @@
         $("#settingsAccountButton").textContent = name.charAt(0).toUpperCase();
       }).catch(() => {});
     }
+    $("#settingsHelpButton").addEventListener("click", () => {
+  toast("Halaman bantuan Ngaji Quest akan tersedia pada pengembangan berikutnya.");
+});
   }
 
   function setupModal() {
