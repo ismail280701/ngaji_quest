@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071B3A">
+  <title>Pengaturan — Ngaji Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/settings.css">
+</head>
+<body class="settings-body">
+  <div class="settings-shell">
+    <aside class="settings-sidebar" id="settingsSidebar">
+      <a class="settings-brand" href="home.html">
+        <span class="settings-brand-mark">NQ</span>
+        <span>Ngaji<span>Quest</span></span>
+      </a>
+
+      <div class="settings-side-label">MENU UTAMA</div>
+      <nav class="settings-nav">
+        <a href="home.html" class="settings-nav-link"><span>⌂</span>Dashboard</a>
+        <a href="quiz.html" class="settings-nav-link"><span>✦</span>Quiz & Pertemuan</a>
+        <a href="settings.html" class="settings-nav-link active"><span>⚙</span>Pengaturan</a>
+      </nav>
+
+      <div class="settings-sidebar-bottom">
+        <div class="settings-tip">
+          <span>✧</span>
+          <strong>Kelola dengan mudah</strong>
+          <p>Atur pengalaman belajar yang lebih terarah dan menyenangkan.</p>
+        </div>
+        <div class="settings-user">
+          <span class="settings-avatar">G</span>
+          <div><strong>Guru Ngaji</strong><small id="settingsUserEmail">Akun aktif</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="settings-main">
+      <header class="settings-topbar">
+        <div class="settings-top-left">
+          <button class="settings-icon-btn settings-menu-btn" id="settingsMenuToggle" aria-label="Buka menu">☰</button>
+          <div>
+            <div class="settings-breadcrumb">Workspace <span>/</span> <strong>Pengaturan</strong></div>
+            <div class="settings-mobile-brand">Ngaji<span>Quest</span></div>
+          </div>
+        </div>
+        <div class="settings-top-right">
+          <span class="settings-date" id="settingsDate">Hari ini</span>
+          <button class="settings-top-avatar" id="settingsAccountButton">G</button>
+        </div>
+      </header>
+
+      <div class="settings-content">
+        <section class="settings-heading">
+          <div>
+            <div class="settings-eyebrow">KONTROL APLIKASI</div>
+            <h1>Pengaturan</h1>
+            <p>Atur identitas lembaga, sistem poin, hadiah, dan anggota.</p>
+          </div>
+          <span class="settings-version">NGaji QUEST <b>•</b> DEMO UI</span>
+        </section>
+
+        <section class="settings-overview">
+          <article class="settings-overview-card navy-card">
+            <div class="overview-icon">⚙</div>
+            <div><small>PENGATURAN AKTIF</small><strong>Pengelolaan Kelas</strong><p>Semua pengaturan dalam satu tempat.</p></div>
+            <span class="overview-decoration">✧</span>
+          </article>
+          <article class="settings-overview-card">
+            <div class="overview-icon gold-icon">★</div>
+            <div><small>TARGET HADIAH</small><strong id="overviewTarget">100 Poin</strong><p>Target poin untuk klaim hadiah.</p></div>
+          </article>
+          <article class="settings-overview-card">
+            <div class="overview-icon green-icon">♧</div>
+            <div><small>HADIAH TERSEDIA</small><strong id="overviewRewards">3 Hadiah</strong><p>Hadiah yang sedang aktif.</p></div>
+          </article>
+        </section>
+
+        <div class="settings-layout">
+          <aside class="settings-section-menu">
+            <div class="section-menu-title">PENGATURAN</div>
+            <a href="#institutionSection" class="section-menu-link active"><span>▣</span> Profil Lembaga</a>
+            <a href="#pointsSection" class="section-menu-link"><span>★</span> Sistem Poin</a>
+            <a href="#rewardsSection" class="section-menu-link"><span>🎁</span> Manajemen Hadiah</a>
+            <a href="#claimsSection" class="section-menu-link"><span>◷</span> Riwayat Klaim</a>
+            <a href="#membersSection" class="section-menu-link"><span>♙</span> Anggota & Peran</a>
+          </aside>
+
+          <div class="settings-sections">
+            <section class="settings-panel" id="institutionSection">
+              <div class="settings-panel-heading">
+                <div>
+                  <span class="panel-kicker">IDENTITAS</span>
+                  <h2>Profil Lembaga</h2>
+                  <p>Informasi dasar lembaga atau tempat kegiatan mengaji.</p>
+                </div>
+                <span class="panel-symbol">▣</span>
+              </div>
+
+              <form id="institutionForm" class="settings-form">
+                <div class="institution-preview">
+                  <div class="institution-logo" id="institutionLogo">NQ</div>
+                  <div><strong id="institutionPreviewName">Lembaga Ngaji</strong><small>Identitas lembaga</small></div>
+                  <span class="demo-label">CONTOH</span>
+                </div>
+
+                <div class="settings-form-grid">
+                  <label class="settings-field field-full">Nama lembaga
+                    <input id="institutionName" type="text" maxlength="80" value="Lembaga Ngaji" placeholder="Nama lembaga">
+                  </label>
+                  <label class="settings-field">Nama penanggung jawab
+                    <input id="institutionOwner" type="text" maxlength="60" value="Guru Ngaji" placeholder="Nama penanggung jawab">
+                  </label>
+                  <label class="settings-field">Nomor kontak
+                    <input id="institutionContact" type="text" maxlength="30" placeholder="Nomor kontak (opsional)">
+                  </label>
+                  <label class="settings-field field-full">Alamat
+                    <textarea id="institutionAddress" rows="3" maxlength="200" placeholder="Alamat lembaga..."></textarea>
+                  </label>
+                </div>
+                <div class="settings-form-footer">
+                  <span class="save-note">Perubahan contoh disimpan di browser ini.</span>
+                  <button class="settings-primary-btn" type="submit">Simpan Profil <span>→</span></button>
+                </div>
+              </form>
+            </section>
+
+            <section class="settings-panel" id="pointsSection">
+              <div class="settings-panel-heading">
+                <div>
+                  <span class="panel-kicker">SISTEM PENILAIAN</span>
+                  <h2>Pengaturan Poin</h2>
+                  <p>Tentukan perolehan poin dari jawaban santri.</p>
+                </div>
+                <span class="panel-symbol">★</span>
+              </div>
+
+              <form id="pointsForm">
+                <div class="points-grid">
+                  <label class="point-setting">
+                    <span class="point-setting-icon correct-icon">✓</span>
+                    <span><strong>Jawaban benar</strong><small>Poin yang didapat</small></span>
+                    <span class="point-input-wrap"><input id="correctPoints" type="number" min="0" max="1000" value="5"><small>poin</small></span>
+                  </label>
+                  <label class="point-setting">
+                    <span class="point-setting-icon wrong-icon">×</span>
+                    <span><strong>Jawaban salah</strong><small>Poin yang dikurangi</small></span>
+                    <span class="point-input-wrap"><input id="wrongPoints" type="number" min="0" max="1000" value="5"><small>poin</small></span>
+                  </label>
+                  <label class="point-setting">
+                    <span class="point-setting-icon target-icon">★</span>
+                    <span><strong>Target hadiah</strong><small>Minimal poin untuk klaim</small></span>
+                    <span class="point-input-wrap"><input id="targetPoints" type="number" min="1" max="100000" value="100"><small>poin</small></span>
+                  </label>
+                </div>
+                <div class="point-info"><span>ⓘ</span><p>Poin dapat berkurang hingga di bawah nol. Pengaturan ini masih berupa simulasi dan belum mengubah sistem penilaian sebenarnya.</p></div>
+                <div class="settings-form-footer">
+                  <span class="save-note">Nilai awal: +5 / −5 / 100</span>
+                  <button class="settings-primary-btn" type="submit">Simpan Poin <span>→</span></button>
+                </div>
+              </form>
+            </section>
+
+            <section class="settings-panel" id="rewardsSection">
+              <div class="settings-panel-heading rewards-heading">
+                <div>
+                  <span class="panel-kicker">APRESIASI SANTRI</span>
+                  <h2>Manajemen Hadiah</h2>
+                  <p>Kelola hadiah yang bisa ditukar menggunakan poin.</p>
+                </div>
+                <button class="settings-primary-btn" id="addRewardButton" type="button">＋ Tambah Hadiah</button>
+              </div>
+              <div class="reward-list" id="rewardList"></div>
+              <div class="reward-footnote"><span>✧</span> Hadiah di halaman ini merupakan data contoh. Perubahan belum tersimpan ke Supabase.</div>
+            </section>
+
+            <section class="settings-panel" id="claimsSection">
+              <div class="settings-panel-heading">
+                <div>
+                  <span class="panel-kicker">TRANSAKSI HADIAH</span>
+                  <h2>Riwayat Klaim</h2>
+                  <p>Contoh daftar penukaran hadiah oleh santri.</p>
+                </div>
+                <span class="panel-symbol">◷</span>
+              </div>
+              <div class="table-wrap">
+                <table class="settings-table">
+                  <thead><tr><th>Nama Santri</th><th>Hadiah</th><th>Poin</th><th>Tanggal</th><th>Status</th></tr></thead>
+                  <tbody id="claimsTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="settings-panel" id="membersSection">
+              <div class="settings-panel-heading">
+                <div>
+                  <span class="panel-kicker">AKSES PENGELOLA</span>
+                  <h2>Anggota & Peran</h2>
+                  <p>Rancangan pengelolaan guru yang memiliki akses ke lembaga.</p>
+                </div>
+                <span class="panel-symbol">♙</span>
+              </div>
+              <div class="member-notice"><span>ⓘ</span><div><strong>Fitur multi-guru belum diaktifkan</strong><p>Daftar ini masih contoh. Undangan anggota dan perubahan hak akses akan dihubungkan ke sistem akun pada tahap integrasi.</p></div></div>
+              <div class="member-list">
+                <div class="member-row"><span class="member-avatar member-gold">G</span><div class="member-info"><strong>Guru Ngaji</strong><small>Pemilik lembaga · Akun saat ini</small></div><span class="role-pill owner-role">Pemilik</span></div>
+                <div class="member-row"><span class="member-avatar member-blue">A</span><div class="member-info"><strong>Admin Kelas</strong><small>admin@example.com</small></div><span class="role-pill">Admin</span></div>
+                <div class="member-row"><span class="member-avatar member-green">U</span><div class="member-info"><strong>Ustaz Pendamping</strong><small>ustaz@example.com</small></div><span class="role-pill">Guru</span></div>
+              </div>
+              <button class="settings-outline-btn" id="inviteMemberButton" type="button" disabled>＋ Undang Anggota <small>SEGERA</small></button>
+            </section>
+
+            <footer class="settings-footer">
+              <span>© <span id="settingsYear">2026</span> Ngaji Quest</span>
+              <span>Belajar • Bermain • Berprestasi</span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="settings-mobile-overlay" id="settingsMobileOverlay"></div>
+  <nav class="settings-mobile-nav">
+    <a href="home.html"><span>⌂</span><small>Home</small></a>
+    <a href="quiz.html"><span>✦</span><small>Quiz</small></a>
+    <a href="settings.html" class="active"><span>⚙</span><small>Setting</small></a>
+    <button id="settingsMobileAccount"><span>☻</span><small>Akun</small></button>
+  </nav>
+
+  <div class="settings-modal-backdrop" id="rewardModal">
+    <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="rewardModalTitle">
+      <div class="settings-modal-heading">
+        <div><span class="panel-kicker">MANAJEMEN HADIAH</span><h2 id="rewardModalTitle">Tambah Hadiah</h2></div>
+        <button type="button" class="settings-close-btn" data-close-reward>×</button>
+      </div>
+      <form id="rewardForm">
+        <input type="hidden" id="rewardEditId">
+        <label class="settings-field">Nama hadiah
+          <input id="rewardName" type="text" required maxlength="60" placeholder="Contoh: Paket Jajanan">
+        </label>
+        <div class="settings-form-grid">
+          <label class="settings-field">Ikon hadiah
+            <select id="rewardIcon"><option value="🎁">🎁 Hadiah</option><option value="🍔">🍔 Makanan</option><option value="🍜">🍜 Mie</option><option value="🍫">🍫 Cokelat</option><option value="📚">📚 Buku</option><option value="⭐">⭐ Lainnya</option></select>
+          </label>
+          <label class="settings-field">Harga poin
+            <input id="rewardCost" type="number" min="1" max="100000" value="100" required>
+          </label>
+          <label class="settings-field field-full">Stok hadiah
+            <input id="rewardStock" type="number" min="0" max="10000" value="5" required>
+          </label>
+        </div>
+        <label class="reward-active-toggle"><input id="rewardActive" type="checkbox" checked><span>Hadiah aktif dan bisa ditampilkan</span></label>
+        <div class="settings-modal-actions">
+          <button type="button" class="settings-outline-btn" data-close-reward>Batal</button>
+          <button type="submit" class="settings-primary-btn">Simpan Hadiah</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="settings-toast-region" id="settingsToast" aria-live="polite"></div>
+  <div class="settings-account-menu" id="settingsAccountMenu">
+    <div class="settings-account-head"><span class="settings-avatar">G</span><div><strong>Guru Ngaji</strong><small id="settingsMenuEmail">Akun aktif</small></div></div>
+    <button id="logoutButton">↪ Keluar dari akun</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/guard.js"></script>
+  <script src="assets/js/settings.js"></script>
+</body>
+</html>
