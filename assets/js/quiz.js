@@ -215,51 +215,395 @@
     renderPresentation();
   }
 
-  function renderPresentation(){
-    const q=currentPresentation.quiz;
-    const item=q.questions[currentQuestionIndex];
-    const total=q.questions.length;
-    answerVisible=false;
-    $("#presentationQuizTitle").textContent=q.title.toUpperCase();
-    $("#presentationProgressText").textContent="Pertanyaan "+(currentQuestionIndex+1)+" dari "+total;
-    $("#presentationProgressBar").style.width=((currentQuestionIndex+1)/total*100)+"%";
-    $("#presentationNumber").textContent="PERTANYAAN "+String(currentQuestionIndex+1).padStart(2,"0");
-    $("#presentationQuestion").textContent=item.text;
-    $("#presentationClue").textContent=item.clue?"✧ Petunjuk: "+item.clue:"";
-    $("#presentationAnswer").textContent="";
-    $("#presentationOptions").innerHTML=item.type==="short"
-      ?'<div class="presentation-option">✎ Jawaban singkat — minta santri menjawab secara langsung.</div>'
-      :item.options.map((o,i)=>`<div class="presentation-option"><span class="option-letter">${String.fromCharCode(65+i)}</span>${esc(o)}</div>`).join("");
-    $("#previousQuestion").disabled=currentQuestionIndex===0;
-    $("#nextQuestion").textContent=currentQuestionIndex===total-1?"Selesaikan sesi ✓":"Selanjutnya →";
-    $("#revealAnswer").disabled = false;
-    $("#revealAnswer").textContent = "Lihat Jawaban";
+
+/* =====================================
+   NGAJI QUEST - GAMEPLAY ENGINE DEMO
+===================================== */
+
+let gameState = {
+  attempts: {},
+  solved: {},
+  closed: {},
+  currentStudent: ""
+};
+
+let gameAudio = null;
+
+function getGameSettings() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("ngaji-quest-settings-demo-v1")
+    ) || {};
+  } catch {
+    return {};
+  }
+}
+
+function getStudents() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem("ngaji-quest-dashboard-demo-v1")
+    );
+    if (Array.isArray(data) && data.length) return data;
+  } catch {}
+
+  return [
+    {id:"s1",name:"Ahmad Fauzan",points:0},
+    {id:"s2",name:"Muhammad Rizki",points:0},
+    {id:"s3",name:"Abdullah",points:0},
+    {id:"s4",name:"Faris Al-Fatih",points:0},
+    {id:"s5",name:"Raihan Akbar",points:0},
+    {id:"s6",name:"Yusuf Hidayat",points:0}
+  ];
+}
+
+function saveStudents(students) {
+  localStorage.setItem(
+    "ngaji-quest-dashboard-demo-v1",
+    JSON.stringify(students)
+  );
+}
+
+function sound(type) {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+
+    if (!gameAudio) gameAudio = new Audio();
+    if (gameAudio.state === "suspended") gameAudio.resume();
+
+    const oscillator = gameAudio.createOscillator();
+    const gain = gameAudio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(gameAudio.destination);
+
+    const sounds = {
+      correct: [660, 880, 1100],
+      wrong: [220, 160],
+      reveal: [440, 330, 220]
+    };
+
+    const notes = sounds[type] || [440];
+    let time = gameAudio.currentTime;
+
+    notes.forEach((frequency, index) => {
+      oscillator.frequency.setValueAtTime(frequency, time + index * .13);
+    });
+
+    gain.gain.setValueAtTime(.12, time);
+    gain.gain.exponentialRampToValueAtTime(.001, time + .5);
+
+    oscillator.start(time);
+    oscillator.stop(time + .5);
+  } catch {}
+}
+
+function currentItem() {
+  return currentPresentation.quiz.questions[currentQuestionIndex];
+}
+
+function questionKey() {
+  return currentItem().id;
+}
+
+function questionAttempts() {
+  return gameState.attempts[questionKey()] || [];
+}
+
+function getGameRule() {
+  const settings = getGameSettings();
+  return settings.gameplay?.allowMultipleAttempts !== false;
+}
+
+function getPointValues() {
+  const settings = getGameSettings();
+  return {
+    correct: Number(settings.points?.correct ?? 5),
+    wrong: Number(settings.points?.wrong ?? 5)
+  };
+}
+
+function renderBoard() {
+  const total = currentPresentation.quiz.questions.length;
+
+  $("#presentationMain").innerHTML = `
+    <div class="game-board-heading">
+      <div class="presentation-kicker">${esc(currentPresentation.quiz.title)}</div>
+      <h1>Pilih Nomor Pertanyaan</h1>
+      <p>Ketuk nomor untuk membuka soal.</p>
+    </div>
+    <div class="game-number-board">
+      ${currentPresentation.quiz.questions.map((q,i) => {
+        const id = q.id;
+        const solved = gameState.solved[id];
+        const closed = gameState.closed[id];
+
+        return `
+          <button class="game-number ${solved ? "solved" : ""} ${closed ? "closed" : ""}"
+            data-question-index="${i}">
+            ${String(i+1).padStart(2,"0")}
+            <small>${solved ? "Selesai" : closed ? "Ditutup" : "Belum"}</small>
+          </button>
+        `;
+      }).join("")}
+    </div>
+    <div class="game-board-footer">
+      <button class="quiz-outline-btn" id="backToLibrary">Keluar Permainan</button>
+    </div>
+  `;
+
+  $("#presentationMain").querySelectorAll("[data-question-index]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        currentQuestionIndex = Number(button.dataset.questionIndex);
+        renderPresentation();
+      });
+    });
+
+  $("#backToLibrary").addEventListener("click", () => {
+    if (confirm("Keluar dari permainan?")) finishPresentation();
+  });
+}
+
+function renderPresentation() {
+  const item = currentItem();
+  const total = currentPresentation.quiz.questions.length;
+
+  $("#presentationProgressText").textContent =
+    "Pertanyaan " + (currentQuestionIndex + 1) + " dari " + total;
+
+  $("#presentationProgressBar").style.width =
+    ((currentQuestionIndex + 1) / total * 100) + "%";
+
+  $("#presentationNumber").textContent =
+    "PERTANYAAN " + String(currentQuestionIndex + 1).padStart(2,"0");
+
+  $("#presentationQuestion").textContent = item.text;
+  $("#presentationClue").innerHTML = "";
+  $("#presentationAnswer").innerHTML = "";
+
+  $("#presentationOptions").innerHTML =
+    item.type === "short"
+      ? '<div class="presentation-option">Jawaban singkat — dengarkan jawaban santri.</div>'
+      : item.options.map((option,i) => `
+          <button class="presentation-option game-option" data-option="${i}">
+            <span class="option-letter">${String.fromCharCode(65+i)}</span>
+            ${esc(option)}
+          </button>
+        `).join("");
+
+  const students = getStudents();
+  const attempts = questionAttempts();
+
+  $("#presentationOptions").insertAdjacentHTML("beforeend", `
+    <div class="game-assessment">
+      <label>Pilih santri yang menjawab</label>
+      <select id="gameStudent">
+        <option value="">Pilih nama santri</option>
+        ${students.map(s => `
+          <option value="${esc(s.id)}" ${attempts.some(a=>a.studentId===s.id)?"disabled":""}>
+            ${esc(s.name)} ${attempts.some(a=>a.studentId===s.id)?"(Sudah dinilai)":""}
+          </option>
+        `).join("")}
+      </select>
+      <div class="game-assessment-buttons">
+        <button class="quiz-primary-btn" id="markCorrect">✓ Jawaban Benar</button>
+        <button class="quiz-outline-btn" id="markWrong">✕ Jawaban Salah</button>
+      </div>
+    </div>
+
+    <div class="game-extra-actions">
+      <button class="quiz-outline-btn" id="showClue">✧ Minta Clue</button>
+      <button class="quiz-outline-btn" id="showCorrectAnswer">Lihat Jawaban</button>
+      <button class="quiz-outline-btn" id="backBoard">▦ Papan Soal</button>
+      <button class="quiz-outline-btn" id="toggleGameSound">♫ Suara Aktif</button>
+    </div>
+  `);
+
+  $("#presentationMain").classList.toggle("game-question-main", true);
+
+  if (gameState.solved[item.id]) {
+    showAnswer("Soal sudah dijawab dengan benar.");
+  } else if (gameState.closed[item.id]) {
+    showAnswer("Soal sudah ditutup oleh guru.");
   }
 
-  function revealAnswer(){
-    const item=currentPresentation.quiz.questions[currentQuestionIndex];
-    if(answerVisible)return;
-    answerVisible=true;
-    const answer=item.type==="short"?"Jawaban perlu diperiksa oleh guru.":item.options[item.correct];
-    $("#presentationAnswer").textContent="Jawaban benar: "+answer+(item.explanation?" — "+item.explanation:"");
-    $("#revealAnswer").textContent="Jawaban ditampilkan";
-    $("#revealAnswer").disabled=true;
+  $("#markCorrect").addEventListener("click", () => assessStudent(true));
+  $("#markWrong").addEventListener("click", () => assessStudent(false));
+  $("#showCorrectAnswer").addEventListener("click", revealAnswer);
+  $("#backBoard").addEventListener("click", renderBoard);
+  $("#showClue").addEventListener("click", showClue);
+
+  $("#toggleGameSound").addEventListener("click", e => {
+    const muted = e.currentTarget.dataset.muted === "true";
+    e.currentTarget.dataset.muted = String(!muted);
+    e.currentTarget.textContent = muted ? "♫ Suara Aktif" : "🔇 Suara Mati";
+  });
+
+  $("#previousQuestion").disabled = currentQuestionIndex === 0;
+  $("#nextQuestion").textContent =
+    currentQuestionIndex === total - 1 ? "Selesaikan sesi ✓" : "Selanjutnya →";
+}
+
+function assessStudent(correct) {
+  const studentId = $("#gameStudent").value;
+
+  if (!studentId) {
+    toast("Pilih santri terlebih dahulu.", "error");
+    return;
   }
 
-  function nextQuestion(){
-    if(currentQuestionIndex<currentPresentation.quiz.questions.length-1){currentQuestionIndex++;renderPresentation();}
-    else finishPresentation();
-  }
-  function previousQuestion(){if(currentQuestionIndex>0){currentQuestionIndex--;renderPresentation();}}
+  const attempts = questionAttempts();
 
-  function finishPresentation(){
-    const q=currentPresentation.quiz;
-    history.unshift({title:q.title,date:new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date()),participants:6,status:"Selesai"});
-    history=history.slice(0,8);
-    $("#presentationScreen").classList.remove("active");
-    currentPresentation=null;renderHistory();
-    toast("Mode presentasi selesai. Penilaian belum disimpan dalam demo.");
+  if (attempts.some(a => a.studentId === studentId)) {
+    toast("Santri ini sudah dinilai pada soal tersebut.", "error");
+    return;
   }
+
+  const students = getStudents();
+  const student = students.find(s => s.id === studentId);
+
+  if (!student) {
+    toast("Data santri tidak ditemukan.", "error");
+    return;
+  }
+
+  const points = getPointValues();
+  const amount = correct ? points.correct : -points.wrong;
+
+  student.points = Number(student.points || 0) + amount;
+
+  saveStudents(students);
+
+  if (!gameState.attempts[questionKey()]) {
+    gameState.attempts[questionKey()] = [];
+  }
+
+  gameState.attempts[questionKey()].push({
+    studentId,
+    correct,
+    points: amount
+  });
+
+  if (correct) {
+    gameState.solved[questionKey()] = true;
+    sound("correct");
+    showAnswer("✓ " + student.name + " menjawab dengan benar. +" + points.correct + " poin.");
+    toast("Jawaban benar! Poin santri bertambah.");
+  } else {
+    sound("wrong");
+    toast("Jawaban salah. " + points.wrong + " poin dikurangi.", "error");
+
+    if (!getGameRule()) {
+      gameState.closed[questionKey()] = true;
+      showAnswer("Soal ditutup setelah satu penilaian.");
+    } else {
+      renderPresentation();
+    }
+  }
+}
+
+function showAnswer(message) {
+  const item = currentItem();
+  const answer = item.type === "short"
+    ? "Periksa jawaban secara langsung bersama guru."
+    : item.options[item.correct];
+
+  $("#presentationAnswer").innerHTML = `
+    <div class="game-answer-box">
+      <strong>${esc(message || "Jawaban benar: " + answer)}</strong>
+      <p>Jawaban: ${esc(answer)}</p>
+      ${item.explanation ? `<small>${esc(item.explanation)}</small>` : ""}
+    </div>
+  `;
+}
+
+function revealAnswer() {
+  if (gameState.solved[questionKey()]) return;
+
+  gameState.closed[questionKey()] = true;
+  sound("reveal");
+  showAnswer("Guru menampilkan jawaban. Pertanyaan ditutup.");
+  toast("Jawaban berhasil ditampilkan.");
+}
+
+function showClue() {
+  const item = currentItem();
+  if (!item.clue) {
+    toast("Soal ini belum memiliki clue.", "error");
+    return;
+  }
+
+  const studentId = $("#gameStudent").value;
+  if (!studentId) {
+    toast("Pilih santri terlebih dahulu untuk meminta clue.", "error");
+    return;
+  }
+
+  const key = "ngaji-quest-clue-demo-v1";
+  const today = new Date().toLocaleDateString("en-CA");
+
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {}
+
+  const used = saved[studentId]?.date === today
+    ? Number(saved[studentId].used || 0)
+    : 0;
+
+  if (used >= 3) {
+    toast("Jatah clue santri ini sudah habis hari ini.", "error");
+    return;
+  }
+
+  saved[studentId] = {date:today, used:used+1};
+  localStorage.setItem(key, JSON.stringify(saved));
+
+  $("#presentationClue").textContent =
+    "✧ Petunjuk: " + item.clue + " (" + (used+1) + "/3)";
+}
+
+function nextQuestion() {
+  if (currentQuestionIndex < currentPresentation.quiz.questions.length - 1) {
+    currentQuestionIndex++;
+    renderPresentation();
+  } else {
+    finishPresentation();
+  }
+}
+
+function previousQuestion() {
+  if (currentQuestionIndex > 0) {
+    currentQuestionIndex--;
+    renderPresentation();
+  }
+}
+
+function finishPresentation() {
+  if (!currentPresentation) return;
+
+  const q = currentPresentation.quiz;
+
+  history.unshift({
+    title:q.title,
+    date:new Intl.DateTimeFormat("id-ID", {
+      day:"numeric",month:"long",year:"numeric"
+    }).format(new Date()),
+    participants:getStudents().length,
+    status:"Selesai"
+  });
+
+  history = history.slice(0,8);
+
+  $("#presentationScreen").classList.remove("active");
+  currentPresentation = null;
+  gameState = {attempts:{},solved:{},closed:{},currentStudent:""};
+
+  renderHistory();
+  toast("Pertemuan selesai.");
+}
 
 function setupPresentationDisplay() {
   const screen = $("#presentationScreen");
