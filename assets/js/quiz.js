@@ -315,8 +315,14 @@ function questionAttempts() {
 }
 
 function getGameRule() {
-  const settings = getGameSettings();
-  return settings.gameplay?.allowMultipleAttempts !== false;
+  const key = questionKey();
+
+  if (!gameState.rules) {
+    gameState.rules = {};
+  }
+
+  // Default setiap soal adalah ON
+  return gameState.rules[key] !== false;
 }
 
 function getPointValues() {
@@ -400,10 +406,10 @@ function renderPresentation() {
   const total = currentPresentation.quiz.questions.length;
   const attempts = questionAttempts();
   const students = getStudents();
+  const key = questionKey();
 
-  const locked =
-    gameState.solved[item.id] ||
-    gameState.closed[item.id];
+  const locked = gameState.solved[key] || gameState.closed[key];
+  const multipleOn = getGameRule();
 
   $("#presentationProgressText").textContent =
     "Pertanyaan " + (currentQuestionIndex + 1) + " dari " + total;
@@ -414,9 +420,7 @@ function renderPresentation() {
   $("#presentationNumber").textContent =
     "PERTANYAAN " + String(currentQuestionIndex + 1).padStart(2, "0");
 
-  $("#presentationQuizTitle").textContent =
-    currentPresentation.quiz.title;
-
+  $("#presentationQuizTitle").textContent = currentPresentation.quiz.title;
   $("#presentationQuestion").textContent = item.text;
   $("#presentationClue").innerHTML = "";
   $("#presentationAnswer").innerHTML = "";
@@ -434,6 +438,7 @@ function renderPresentation() {
   const attemptSummary = attempts.length
     ? attempts.map(a => {
         const student = students.find(s => s.id === a.studentId);
+
         return `
           <div class="game-attempt-item">
             <span>${esc(student?.name || "Santri")}</span>
@@ -453,9 +458,32 @@ function renderPresentation() {
         ${attemptSummary}
       </div>
 
+      <div class="game-mode-setting">
+        <div>
+          <strong>Kesempatan Berganda</strong>
+          <small>
+            ${multipleOn
+              ? "Santri lain boleh mencoba jika jawaban salah."
+              : "Soal ditutup setelah satu penilaian."
+            }
+          </small>
+        </div>
+
+        <button
+          type="button"
+          id="toggleQuestionMode"
+          class="game-mode-switch ${multipleOn ? "active" : ""}"
+          aria-pressed="${multipleOn}"
+          ${locked ? "disabled" : ""}
+        >
+          <span></span>
+          ${multipleOn ? "ON" : "OFF"}
+        </button>
+      </div>
+
       <label for="gameStudent">Pilih santri yang akan menjawab</label>
 
-      <select id="gameStudent" ${locked ? "disabled" : ""}>
+      <select id="gameStudent">
         <option value="">Pilih nama santri</option>
         ${students.map(s => {
           const alreadyTried = attempts.some(a => a.studentId === s.id);
@@ -469,21 +497,21 @@ function renderPresentation() {
       </select>
 
       <div class="game-assessment-buttons">
-        <button type="button" class="quiz-primary-btn" id="markCorrect" ${locked ? "disabled" : ""}>
+        <button type="button" class="quiz-primary-btn" id="markCorrect">
           ✓ Jawaban Benar
         </button>
 
-        <button type="button" class="quiz-outline-btn" id="markWrong" ${locked ? "disabled" : ""}>
+        <button type="button" class="quiz-outline-btn" id="markWrong">
           ✕ Jawaban Salah
         </button>
       </div>
 
       <p class="game-attempt-info">
         ${locked
-          ? "Penilaian sudah ditutup untuk soal ini."
-          : getGameRule()
-            ? "Mode kesempatan berganda aktif. Santri lain dapat mencoba setelah jawaban salah."
-            : "Mode kesempatan berganda nonaktif. Soal ditutup setelah satu penilaian."
+          ? "Soal ini sudah gugur dan tidak dapat dinilai kembali."
+          : multipleOn
+            ? "Mode ON: santri lain masih boleh mencoba setelah jawaban salah."
+            : "Mode OFF: soal langsung gugur setelah satu penilaian."
         }
       </p>
     </div>
@@ -492,12 +520,15 @@ function renderPresentation() {
       <button type="button" class="quiz-outline-btn" id="showClue">
         ✧ Minta Clue
       </button>
+
       <button type="button" class="quiz-outline-btn" id="showCorrectAnswer">
         Lihat Jawaban
       </button>
+
       <button type="button" class="quiz-outline-btn" id="backBoard">
         ▦ Papan Soal
       </button>
+
       <button type="button" class="quiz-outline-btn" id="toggleGameSound">
         ♫ Suara Aktif
       </button>
@@ -506,11 +537,21 @@ function renderPresentation() {
 
   $("#presentationMain").classList.add("game-question-main");
 
-  if (gameState.solved[item.id]) {
+  if (gameState.solved[key]) {
     showAnswer("Soal sudah dijawab dengan benar.");
-  } else if (gameState.closed[item.id]) {
-    showAnswer("Soal sudah ditutup oleh guru.");
+  } else if (gameState.closed[key]) {
+    showAnswer("Soal sudah ditutup.");
   }
+
+  $("#toggleQuestionMode").addEventListener("click", () => {
+    if (locked) {
+      showClosedWarning();
+      return;
+    }
+
+    gameState.rules[key] = !getGameRule();
+    renderPresentation();
+  });
 
   $("#markCorrect").addEventListener("click", () => assessStudent(true));
   $("#markWrong").addEventListener("click", () => assessStudent(false));
@@ -531,14 +572,47 @@ function renderPresentation() {
       : "Selanjutnya →";
 }
 
+function showClosedWarning() {
+  const screen = $("#presentationScreen");
 
+  // Jangan membuat peringatan bertumpuk
+  if ($("#closedQuestionWarning")) return;
 
+  const warning = document.createElement("div");
+  warning.id = "closedQuestionWarning";
+  warning.className = "closed-question-overlay";
+
+  warning.innerHTML = `
+    <div class="closed-question-card">
+      <div class="closed-question-icon">🔒</div>
+
+      <span class="closed-question-label">STATUS PERTANYAAN</span>
+
+      <h2>Soal Ini Sudah Gugur!</h2>
+
+      <p>
+        Pertanyaan ini sudah selesai atau ditutup oleh guru.
+        Penilaian tidak bisa dilakukan lagi.
+      </p>
+
+      <button type="button" id="closeQuestionWarning">
+        Mengerti
+      </button>
+    </div>
+  `;
+
+  screen.appendChild(warning);
+
+  $("#closeQuestionWarning").addEventListener("click", () => {
+    warning.remove();
+  });
+}
 function assessStudent(correct) {
   const item = currentItem();
+  const key = questionKey();
 
-  // Cegah penilaian setelah soal ditutup
-  if (gameState.solved[item.id] || gameState.closed[item.id]) {
-    toast("Soal ini sudah ditutup.", "error");
+  if (gameState.solved[key] || gameState.closed[key]) {
+    showClosedWarning();
     return;
   }
 
@@ -570,18 +644,18 @@ function assessStudent(correct) {
   student.points = Number(student.points || 0) + amount;
   saveStudents(students);
 
-  if (!gameState.attempts[questionKey()]) {
-    gameState.attempts[questionKey()] = [];
+  if (!gameState.attempts[key]) {
+    gameState.attempts[key] = [];
   }
 
-  gameState.attempts[questionKey()].push({
+  gameState.attempts[key].push({
     studentId,
     correct,
     points: amount
   });
 
   if (correct) {
-    gameState.solved[questionKey()] = true;
+    gameState.solved[key] = true;
     sound("correct");
 
     renderPresentation();
@@ -596,21 +670,24 @@ function assessStudent(correct) {
   }
 
   sound("wrong");
-  toast(
-    "Jawaban salah. " + points.wrong + " poin dikurangi.",
-    "error"
-  );
 
   if (!getGameRule()) {
-    gameState.closed[questionKey()] = true;
+    gameState.closed[key] = true;
+
     renderPresentation();
-    showAnswer("Soal ditutup setelah satu penilaian.");
+    showAnswer("Soal gugur setelah satu penilaian.");
+
+    toast("Jawaban salah. Soal sudah gugur.", "error");
   } else {
-    // Mode ON: santri berikutnya masih boleh mencoba
     renderPresentation();
+
+    toast(
+      "Jawaban salah. " + points.wrong +
+      " poin dikurangi. Santri lain boleh mencoba.",
+      "error"
+    );
   }
 }
-
 
 function showAnswer(message) {
   const item = currentItem();
@@ -628,15 +705,29 @@ function showAnswer(message) {
 }
 
 function revealAnswer() {
-  if (gameState.solved[questionKey()]) return;
+  const key = questionKey();
 
-  gameState.closed[questionKey()] = true;
+  if (gameState.solved[key] || gameState.closed[key]) {
+    showClosedWarning();
+    return;
+  }
+
+  gameState.closed[key] = true;
+
   sound("reveal");
-  showAnswer("Guru menampilkan jawaban. Pertanyaan ditutup.");
+  renderPresentation();
+  showAnswer("Guru menampilkan jawaban. Soal sudah gugur.");
+
   toast("Jawaban berhasil ditampilkan.");
 }
 
 function showClue() {
+  const key = questionKey();
+
+if (gameState.solved[key] || gameState.closed[key]) {
+  showClosedWarning();
+  return;
+}
   const item = currentItem();
   if (!item.clue) {
     toast("Soal ini belum memiliki clue.", "error");
