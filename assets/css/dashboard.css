@@ -431,3 +431,24 @@
     padding: 24px 19px;
   }
 }
+/* IDENTITAS LEMBAGA */
+.institution-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.institution-label span {
+  color: #a17d34;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.institution-label strong {
+  color: #526178;
+  font-size: 10px;
+  font-weight: 700;
+}
