@@ -327,47 +327,79 @@ function getPointValues() {
   };
 }
 
-function renderBoard() {
-  const total = currentPresentation.quiz.questions.length;
 
-  $("#presentationMain").innerHTML = `
+function renderBoard() {
+  const main = $("#presentationMain");
+
+  if (!currentPresentation || !main) {
+    toast("Sesi permainan tidak ditemukan.", "error");
+    return;
+  }
+
+  main.classList.remove("game-question-main");
+
+  main.innerHTML = `
     <div class="game-board-heading">
-      <div class="presentation-kicker">${esc(currentPresentation.quiz.title)}</div>
+      <div class="presentation-kicker">
+        ${esc(currentPresentation.quiz.title)}
+      </div>
       <h1>Pilih Nomor Pertanyaan</h1>
-      <p>Ketuk nomor untuk membuka soal.</p>
+      <p>Ketuk salah satu nomor untuk membuka soal.</p>
     </div>
+
     <div class="game-number-board">
-      ${currentPresentation.quiz.questions.map((q,i) => {
-        const id = q.id;
-        const solved = gameState.solved[id];
-        const closed = gameState.closed[id];
+      ${currentPresentation.quiz.questions.map((q, i) => {
+        const solved = gameState.solved[q.id];
+        const closed = gameState.closed[q.id];
 
         return `
-          <button class="game-number ${solved ? "solved" : ""} ${closed ? "closed" : ""}"
+          <button
+            type="button"
+            class="game-number ${solved ? "solved" : ""} ${closed ? "closed" : ""}"
             data-question-index="${i}">
-            ${String(i+1).padStart(2,"0")}
-            <small>${solved ? "Selesai" : closed ? "Ditutup" : "Belum"}</small>
+            ${String(i + 1).padStart(2, "0")}
+            <small>
+              ${solved ? "Selesai" : closed ? "Ditutup" : "Belum"}
+            </small>
           </button>
         `;
       }).join("")}
     </div>
+
     <div class="game-board-footer">
-      <button class="quiz-outline-btn" id="backToLibrary">Keluar Permainan</button>
+      <button type="button" class="quiz-outline-btn" id="backToLibrary">
+        Keluar Permainan
+      </button>
     </div>
   `;
 
-  $("#presentationMain").querySelectorAll("[data-question-index]")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        currentQuestionIndex = Number(button.dataset.questionIndex);
-        renderPresentation();
-      });
-    });
+  // Satu event listener untuk seluruh tombol nomor
+  main.onclick = function(event) {
+    const numberButton = event.target.closest("[data-question-index]");
 
-  $("#backToLibrary").addEventListener("click", () => {
-    if (confirm("Keluar dari permainan?")) finishPresentation();
-  });
+    if (numberButton) {
+      const index = Number(numberButton.dataset.questionIndex);
+
+      if (
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < currentPresentation.quiz.questions.length
+      ) {
+        currentQuestionIndex = index;
+        renderPresentation();
+      }
+
+      return;
+    }
+
+    if (event.target.closest("#backToLibrary")) {
+      if (confirm("Keluar dari permainan?")) {
+        finishPresentation();
+      }
+    }
+  };
 }
+
 
 function renderPresentation() {
   const item = currentItem();
