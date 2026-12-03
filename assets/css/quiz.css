@@ -399,3 +399,198 @@
   align-items: center;
   width: 100%;
 }
+
+/* ======================================
+   MOBILE GAMEPLAY REFINEMENT
+====================================== */
+
+/* Bagian penilaian harus memenuhi lebar */
+.game-assessment,
+.game-extra-actions {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.game-assessment {
+  max-width: 650px;
+  text-align: left;
+}
+
+.game-attempt-summary {
+  margin-bottom: 18px;
+  padding: 13px;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.game-attempt-summary > strong {
+  display: block;
+  color: #e8d29b;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.game-attempt-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #ffffff15;
+  color: #e6edf5;
+  font-size: 11px;
+}
+
+.game-attempt-item .correct {
+  color: #76d6a4;
+}
+
+.game-attempt-item .wrong {
+  color: #ff9999;
+}
+
+.game-no-attempt,
+.game-attempt-info {
+  color: #b9c6d6;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.game-attempt-info {
+  margin: 12px 0 0;
+}
+
+.game-assessment select {
+  box-sizing: border-box;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.game-assessment button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .presentation-screen {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .presentation-main {
+    width: calc(100% - 24px);
+    max-width: none;
+    min-height: auto;
+    max-height: none;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 18px auto;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    display: block;
+  }
+
+  .game-question-view {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .game-question-view .presentation-kicker,
+  .game-question-view .presentation-number {
+    text-align: center;
+  }
+
+  .presentation-main h1 {
+    font-size: clamp(21px, 6vw, 29px);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    margin: 0 auto 20px;
+  }
+
+  .presentation-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  .presentation-option {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 13px;
+  }
+
+  .game-assessment {
+    margin: 8px 0;
+    padding: 14px;
+  }
+
+  .game-assessment-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .game-assessment-buttons button,
+  .game-extra-actions button {
+    width: 100%;
+    min-height: 43px;
+    font-size: 11px;
+  }
+
+  .game-extra-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .presentation-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .presentation-controls button {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    font-size: 10px;
+  }
+
+  .presentation-controls #revealAnswer {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .presentation-answer {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .game-answer-box {
+    padding: 15px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .presentation-main {
+    padding: 21px 12px;
+  }
+
+  .game-extra-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .presentation-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .presentation-controls #revealAnswer {
+    grid-column: auto;
+  }
+}
