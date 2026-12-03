@@ -441,22 +441,14 @@ $("#rewardDetailBackdrop").addEventListener("click", e => {
       toast("Belum ada notifikasi baru.");
     });
 
-    // Mengambil identitas akun yang sedang login
+
+    // Mengambil identitas guru dan lembaga dari Supabase
     const client = window.supabaseClient;
 
     if (client) {
-      client.auth.getUser().then(({data}) => {
-        const user = data?.user;
-        const email = user?.email || "Guru Ngaji";
-        const name = user?.user_metadata?.full_name ||
-                     user?.user_metadata?.name || "Guru Ngaji";
-
-        $("#sidebarEmail").textContent = email;
-        $("#menuEmail").textContent = email;
-        $("#teacherName").textContent = name.split(" ")[0];
-        $("#topAvatar").textContent = initials(name);
-      });
+      loadTeacherAndInstitution(client);
     }
+
 
     const date = new Intl.DateTimeFormat("id-ID", {
       weekday:"long", day:"numeric", month:"long"
@@ -464,6 +456,64 @@ $("#rewardDetailBackdrop").addEventListener("click", e => {
 
     $("#todayLabel").textContent = date;
     $("#currentYear").textContent = new Date().getFullYear();
+  }
+
+  async function loadTeacherAndInstitution(client) {
+    const { data: userData, error: userError } =
+      await client.auth.getUser();
+
+    if (userError || !userData.user) return;
+
+    const user = userData.user;
+
+    const email = user.email || "-";
+    let name = user.user_metadata?.full_name ||
+               user.user_metadata?.name ||
+               "Guru Ngaji";
+
+    // Ambil nama profil dari tabel profiles
+    const { data: profile, error: profileError } = await client
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!profileError && profile?.full_name?.trim()) {
+      name = profile.full_name.trim();
+    }
+
+    $("#sidebarEmail").textContent = email;
+    $("#menuEmail").textContent = email;
+    $("#teacherName").textContent = name.split(" ")[0];
+    $("#topAvatar").textContent = initials(name);
+
+    // Ambil lembaga yang diikuti guru
+    const { data: membership, error: memberError } = await client
+      .from("institution_members")
+      .select("institution_id")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (memberError || !membership) {
+      $("#institutionName").textContent = "Lembaga belum ditemukan";
+      return;
+    }
+
+    const { data: institution, error: institutionError } = await client
+      .from("institutions")
+      .select("name")
+      .eq("id", membership.institution_id)
+      .maybeSingle();
+
+    if (institutionError || !institution) {
+      $("#institutionName").textContent = "Gagal memuat lembaga";
+      return;
+    }
+
+    $("#institutionName").textContent = institution.name;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
