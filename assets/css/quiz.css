@@ -189,3 +189,155 @@
     width: 100%;
   }
 }
+
+/* =================================
+   NGAJI QUEST GAMEPLAY
+================================= */
+
+.game-board-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.game-board-heading h1 {
+  font-size: clamp(25px,4vw,42px);
+  color: white;
+  margin: 15px 0 8px;
+}
+
+.game-board-heading p {
+  color: #b9c5d6;
+  font-size: 13px;
+}
+
+.game-number-board {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 16px;
+  max-width: 800px;
+  margin: auto;
+}
+
+.game-number {
+  min-height: 115px;
+  border: 1px solid #ffffff30;
+  border-radius: 17px;
+  background: #102b50;
+  color: white;
+  font-size: 30px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.game-number:hover {
+  transform: translateY(-4px);
+  border-color: #d4af5f;
+}
+
+.game-number small {
+  display: block;
+  margin-top: 8px;
+  font-size: 9px;
+  color: #c2cbd8;
+}
+
+.game-number.solved {
+  background: #17694c;
+}
+
+.game-number.closed {
+  background: #704a3b;
+}
+
+.game-board-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 35px;
+}
+
+.game-assessment {
+  width: min(100%,650px);
+  margin: 25px auto;
+  padding: 20px;
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  background: #ffffff0d;
+}
+
+.game-assessment label {
+  display: block;
+  color: white;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.game-assessment select {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+}
+
+.game-assessment-buttons,
+.game-extra-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.game-extra-actions {
+  margin: 25px auto;
+}
+
+.game-option {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.game-answer-box {
+  padding: 20px;
+  border-radius: 14px;
+  background: #e9f7ef;
+  color: #17694c;
+  animation: gameAnswerIn .35s ease;
+}
+
+.game-answer-box p {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.game-answer-box small {
+  line-height: 1.6;
+}
+
+@keyframes gameAnswerIn {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media(max-width:600px) {
+  .game-number-board {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .game-number {
+    min-height: 90px;
+    font-size: 24px;
+  }
+
+  .game-assessment {
+    padding: 14px;
+  }
+
+  .game-assessment-buttons > button,
+  .game-extra-actions > button {
+    flex: 1 1 100%;
+  }
+}
