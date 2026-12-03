@@ -594,3 +594,164 @@
     grid-column: auto;
   }
 }
+/* MODE KESEMPATAN BERGANDA PER SOAL */
+
+.game-mode-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px;
+  margin-bottom: 20px;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.game-mode-setting > div {
+  display: grid;
+  gap: 5px;
+}
+
+.game-mode-setting strong {
+  color: white;
+  font-size: 12px;
+}
+
+.game-mode-setting small {
+  color: #b9c6d6;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.game-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 76px;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 30px;
+  background: #713f46;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.game-mode-switch span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+}
+
+.game-mode-switch.active {
+  background: #187b58;
+  border-color: #54bd91;
+}
+
+.game-mode-switch:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* PERINGATAN SOAL GUGUR */
+
+.closed-question-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #020b19c9;
+  backdrop-filter: blur(7px);
+  animation: warningFade .2s ease;
+}
+
+.closed-question-card {
+  width: min(100%, 390px);
+  padding: 30px 24px;
+  border: 1px solid #d4af5f55;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #17375c, #091c36);
+  box-shadow: 0 25px 80px #0008;
+  text-align: center;
+  animation: warningPop .3s ease;
+}
+
+.closed-question-icon {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 17px;
+  border-radius: 22px;
+  background: #d4af5f20;
+  font-size: 29px;
+}
+
+.closed-question-label {
+  color: #d4af5f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.closed-question-card h2 {
+  margin: 12px 0;
+  color: white;
+  font-size: 23px;
+}
+
+.closed-question-card p {
+  margin: 0 auto 23px;
+  max-width: 290px;
+  color: #c3d0df;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.closed-question-card button {
+  width: 100%;
+  min-height: 45px;
+  border: 0;
+  border-radius: 11px;
+  background: #d4af5f;
+  color: #071b3a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@keyframes warningFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes warningPop {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media(max-width: 480px) {
+  .game-mode-setting {
+    padding: 12px;
+  }
+
+  .closed-question-card {
+    padding: 27px 19px;
+  }
+
+  .closed-question-card h2 {
+    font-size: 21px;
+  }
+}
