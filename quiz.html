@@ -196,15 +196,61 @@
   </div>
 </header>
 
-    <main class="presentation-main" id="presentationMain">
-      <div class="presentation-kicker" id="presentationQuizTitle">SESI PEMBELAJARAN</div>
-      <div class="presentation-number" id="presentationNumber">PERTANYAAN 01</div>
-      <h1 id="presentationQuestion">Pertanyaan akan tampil di sini.</h1>
-      <div class="presentation-clue" id="presentationClue"></div>
-      <div class="presentation-options" id="presentationOptions"></div>
-      <div class="presentation-answer" id="presentationAnswer"></div>
-      <div class="presentation-controls"><button class="quiz-outline-btn" id="previousQuestion">← Sebelumnya</button><button class="quiz-primary-btn" id="revealAnswer">Lihat Jawaban</button><button class="quiz-primary-btn" id="nextQuestion">Selanjutnya →</button></div>
-    </main>
+
+<main class="presentation-main" id="presentationMain">
+
+  <!-- TAMPILAN PAPAN NOMOR -->
+  <section id="gameBoardView" class="game-board-view" hidden>
+    <div class="game-board-heading">
+      <div class="presentation-kicker" id="gameBoardTitle">
+        SESI PEMBELAJARAN
+      </div>
+      <h1>Pilih Nomor Pertanyaan</h1>
+      <p>Ketuk salah satu nomor untuk membuka soal.</p>
+    </div>
+
+    <div class="game-number-board" id="gameNumberBoard"></div>
+
+    <div class="game-board-footer">
+      <button type="button" class="quiz-outline-btn" id="backToLibrary">
+        Keluar Permainan
+      </button>
+    </div>
+  </section>
+
+  <!-- TAMPILAN SOAL -->
+  <section id="gameQuestionView" class="game-question-view" hidden>
+    <div class="presentation-kicker" id="presentationQuizTitle">
+      SESI PEMBELAJARAN
+    </div>
+
+    <div class="presentation-number" id="presentationNumber">
+      PERTANYAAN 01
+    </div>
+
+    <h1 id="presentationQuestion">
+      Pertanyaan akan tampil di sini.
+    </h1>
+
+    <div class="presentation-clue" id="presentationClue"></div>
+    <div class="presentation-options" id="presentationOptions"></div>
+    <div class="presentation-answer" id="presentationAnswer"></div>
+
+    <div class="presentation-controls">
+      <button type="button" class="quiz-outline-btn" id="previousQuestion">
+        ← Sebelumnya
+      </button>
+      <button type="button" class="quiz-primary-btn" id="revealAnswer">
+        Lihat Jawaban
+      </button>
+      <button type="button" class="quiz-primary-btn" id="nextQuestion">
+        Selanjutnya →
+      </button>
+    </div>
+  </section>
+
+</main>
+
     <div class="presentation-bottom">NGaji Quest <span>•</span> Belajar dengan menyenangkan</div>
   </div>
 
