@@ -209,10 +209,13 @@
     e.preventDefault();
     const q=selected();if(!q||!q.questions.length)return;
     currentPresentation={quiz:q,sessionName:$("#sessionNameInput").value.trim()||"Pertemuan"};
-    currentQuestionIndex=0;answerVisible=false;
-    closeModal("sessionSetupModal");
-    $("#presentationScreen").classList.add("active");
-    renderPresentation();
+    currentQuestionIndex = 0;
+    gameState = {attempts: {},solved: {},closed: {},currentStudent: ""
+};
+
+closeModal("sessionSetupModal");
+$("#presentationScreen").classList.add("active");
+renderBoard();
   }
 
 
