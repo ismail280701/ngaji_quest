@@ -141,7 +141,94 @@
     </section>
   </div>
 
-  <div class="sheet-backdrop" id="detailBackdrop">
+  
+<div class="sheet-backdrop" id="detailBackdrop">
+  <section class="detail-sheet detail-sheet-premium" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button class="sheet-close" id="closeDetail" aria-label="Tutup">×</button>
+
+    <div class="detail-profile">
+      <div class="detail-avatar" id="detailAvatar">A</div>
+      <div>
+        <div class="panel-kicker">PROFIL SANTRI</div>
+        <h2 id="detailName">Nama Santri</h2>
+        <span class="class-pill" id="detailClass">Kelas A</span>
+      </div>
+    </div>
+
+    <div class="detail-points-card">
+      <div>
+        <small>TOTAL POIN SANTRI</small>
+        <strong id="detailPoints">0</strong>
+        <span>✦ Poin pembelajaran</span>
+      </div>
+      <div class="detail-points-symbol">★</div>
+    </div>
+
+    <section class="student-progress-card">
+      <div class="detail-section-heading">
+        <div>
+          <small>PERJALANAN PRESTASI</small>
+          <h3>Progres Hadiah</h3>
+        </div>
+        <span id="detailProgressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="detailProgressBar"></div>
+      </div>
+      <p id="detailProgressText">Kumpulkan poin untuk membuka hadiah.</p>
+    </section>
+
+    <section class="student-clue-card">
+      <div class="clue-card-icon">💡</div>
+      <div class="clue-card-content">
+        <strong>Jatah Clue Harian</strong>
+        <p>Kesempatan meminta petunjuk saat kuis.</p>
+        <div class="clue-count" id="detailClueCount">3 dari 3 tersedia</div>
+      </div>
+    </section>
+
+    <section class="student-rewards-section">
+      <div class="detail-section-heading">
+        <div>
+          <small>APRESIASI BELAJAR</small>
+          <h3>Hadiah Santri</h3>
+        </div>
+        <span class="reward-section-star">✦</span>
+      </div>
+      <div class="student-reward-list" id="studentRewardList"></div>
+    </section>
+
+    <div class="detail-note">
+      <small>CATATAN GURU</small>
+      <p id="detailNote">Belum ada catatan.</p>
+    </div>
+
+    <div class="detail-actions">
+      <button class="outline-button" id="editStudent">✎ Edit Data</button>
+      <button class="danger-button" id="deleteStudent">Hapus Santri</button>
+    </div>
+  </section>
+</div>
+
+<div class="reward-detail-backdrop" id="rewardDetailBackdrop">
+  <section class="reward-detail-modal" role="dialog" aria-modal="true" aria-labelledby="rewardDetailName">
+    <button class="reward-detail-close" id="closeRewardDetail">×</button>
+    <div class="reward-detail-art" id="rewardDetailIcon">🎁</div>
+    <div class="panel-kicker">HADIAH NGAJI QUEST</div>
+    <h2 id="rewardDetailName">Nama Hadiah</h2>
+    <p id="rewardDetailDescription">Hadiah apresiasi untuk santri.</p>
+    <div class="reward-detail-info">
+      <div><small>Target poin</small><strong id="rewardDetailCost">100 poin</strong></div>
+      <div><small>Stok tersedia</small><strong id="rewardDetailStock">5</strong></div>
+    </div>
+    <div class="reward-detail-progress">
+      <div class="progress-track"><div id="rewardDetailProgressBar"></div></div>
+      <small id="rewardDetailProgressText">Progres santri</small>
+    </div>
+    <button class="primary-button reward-detail-ok" id="rewardDetailOk">Mengerti</button>
+  </section>
+</div>
+
     <section class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
       <button class="sheet-close" id="closeDetail" aria-label="Tutup">×</button>
       <div class="detail-profile"><div class="detail-avatar" id="detailAvatar">A</div><div><div class="panel-kicker">PROFIL SANTRI</div><h2 id="detailName">Nama Santri</h2><span class="class-pill" id="detailClass">Kelas A</span></div></div>
