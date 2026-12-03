@@ -5,24 +5,29 @@
   const $ = (selector) => document.querySelector(selector);
   const STORAGE_KEY = "ngaji-quest-settings-demo-v1";
 
-  const defaultData = {
-    institution: {
-      name: "Lembaga Ngaji",
-      owner: "Guru Ngaji",
-      contact: "",
-      address: ""
-    },
-    points: {
-      correct: 5,
-      wrong: 5,
-      target: 100
-    },
-    rewards: [
-      { id: "r1", name: "Paket Jajanan", icon: "🍔", cost: 100, stock: 5, active: true },
-      { id: "r2", name: "Cokelat Favorit", icon: "🍫", cost: 100, stock: 8, active: true },
-      { id: "r3", name: "Buku Cerita Islami", icon: "📚", cost: 150, stock: 3, active: false }
-    ]
-  };
+  
+const defaultData = {
+  institution: {
+    name: "Lembaga Ngaji",
+    owner: "Guru Ngaji",
+    contact: "",
+    address: ""
+  },
+  points: {
+    correct: 5,
+    wrong: 5,
+    target: 100
+  },
+  gameplay: {
+    allowMultipleAttempts: true
+  },
+  rewards: [
+    { id:"r1", name:"Paket Jajanan", icon:"🍔", cost:100, stock:5, active:true },
+    { id:"r2", name:"Cokelat Favorit", icon:"🍫", cost:100, stock:8, active:true },
+    { id:"r3", name:"Buku Cerita Islami", icon:"📚", cost:150, stock:3, active:false }
+  ]
+};
+
 
   const demoClaims = [
     { student: "Ahmad Fauzan", reward: "Paket Jajanan", points: 100, date: "02 Des 2026", status: "Berhasil" },
@@ -42,11 +47,19 @@
       if (!saved) return cloneDefault();
 
       const parsed = JSON.parse(saved);
-      return {
-        institution: { ...defaultData.institution, ...(parsed.institution || {}) },
-        points: { ...defaultData.points, ...(parsed.points || {}) },
-        rewards: Array.isArray(parsed.rewards) ? parsed.rewards : cloneDefault().rewards
-      };
+
+return {
+  institution: { ...defaultData.institution, ...(parsed.institution || {}) },
+  points: { ...defaultData.points, ...(parsed.points || {}) },
+  gameplay: {
+    ...defaultData.gameplay,
+    ...(parsed.gameplay || {})
+  },
+  rewards: Array.isArray(parsed.rewards)
+    ? parsed.rewards
+    : cloneDefault().rewards
+};
+
     } catch (error) {
       return cloneDefault();
     }
@@ -89,6 +102,7 @@
     $("#wrongPoints").value = data.points.wrong;
     $("#targetPoints").value = data.points.target;
     $("#overviewTarget").textContent = data.points.target + " Poin";
+    $("#allowMultipleAttempts").checked = data.gameplay?.allowMultipleAttempts !== false;
   }
 
   function renderRewards() {
@@ -186,6 +200,8 @@
     }
 
     data.points = { correct, wrong, target };
+    data.gameplay = {
+  allowMultipleAttempts: $("#allowMultipleAttempts").checked};
     saveData();
     renderPoints();
     toast("Pengaturan poin contoh berhasil disimpan.");
