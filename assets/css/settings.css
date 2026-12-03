@@ -985,3 +985,102 @@ html { scroll-behavior: smooth; scroll-padding-top: 100px; }
     width: 57px;
   }
 }
+
+/* =========================================
+   FINAL MOBILE NAVIGATION CONSISTENCY
+========================================= */
+
+@media (max-width: 760px) {
+  /* Navbar bawah disamakan dengan Dashboard */
+  .settings-mobile-nav {
+    position: fixed;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    inset: auto 12px 10px;
+    width: auto;
+    height: auto;
+    min-height: 56px;
+    z-index: 40;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 30px #071b3a17;
+    gap: 0;
+  }
+
+  .settings-mobile-nav a,
+  .settings-mobile-nav button {
+    min-width: 0;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    padding: 3px;
+    color: #98a3b2;
+    text-decoration: none;
+    border: 0;
+    background: none;
+  }
+
+  .settings-mobile-nav a span,
+  .settings-mobile-nav button span {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  .settings-mobile-nav small {
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .settings-mobile-nav .active {
+    color: #a17d34;
+    font-weight: 800;
+  }
+
+  .settings-main {
+    padding-bottom: 90px;
+  }
+
+  /* Navigasi bagian pengaturan tidak memotong teks */
+  .settings-section-menu {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 7px;
+    padding: 9px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .settings-section-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-menu-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    flex-shrink: 0;
+    padding: 0 14px;
+    min-height: 43px;
+    font-size: 9px;
+    gap: 8px;
+  }
+
+  .section-menu-link span {
+    flex-shrink: 0;
+  }
+}
