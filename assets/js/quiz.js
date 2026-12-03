@@ -721,31 +721,36 @@ function revealAnswer() {
   toast("Jawaban berhasil ditampilkan.");
 }
 
-function showClue() {
-  const key = questionKey();
 
-if (gameState.solved[key] || gameState.closed[key]) {
-  showClosedWarning();
-  return;
-}
+function showClue() {
+  const questionId = questionKey();
+
+  if (gameState.solved[questionId] || gameState.closed[questionId]) {
+    showClosedWarning();
+    return;
+  }
+
   const item = currentItem();
+
   if (!item.clue) {
     toast("Soal ini belum memiliki clue.", "error");
     return;
   }
 
   const studentId = $("#gameStudent").value;
+
   if (!studentId) {
     toast("Pilih santri terlebih dahulu untuk meminta clue.", "error");
     return;
   }
 
-  const key = "ngaji-quest-clue-demo-v1";
+  const storageKey = "ngaji-quest-clue-demo-v1";
   const today = new Date().toLocaleDateString("en-CA");
 
   let saved = {};
+
   try {
-    saved = JSON.parse(localStorage.getItem(key)) || {};
+    saved = JSON.parse(localStorage.getItem(storageKey)) || {};
   } catch {}
 
   const used = saved[studentId]?.date === today
@@ -757,12 +762,17 @@ if (gameState.solved[key] || gameState.closed[key]) {
     return;
   }
 
-  saved[studentId] = {date:today, used:used+1};
-  localStorage.setItem(key, JSON.stringify(saved));
+  saved[studentId] = {
+    date: today,
+    used: used + 1
+  };
+
+  localStorage.setItem(storageKey, JSON.stringify(saved));
 
   $("#presentationClue").textContent =
-    "✧ Petunjuk: " + item.clue + " (" + (used+1) + "/3)";
+    "✧ Petunjuk: " + item.clue + " (" + (used + 1) + "/3)";
 }
+
 
 function nextQuestion() {
   if (currentQuestionIndex < currentPresentation.quiz.questions.length - 1) {
