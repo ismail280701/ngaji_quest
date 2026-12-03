@@ -136,19 +136,150 @@
     $("#studentModal").setAttribute("aria-hidden", "true");
   }
 
-  function openDetail(id) {
-    const s = students.find(x => x.id === id);
-    if (!s) return;
 
-    selectedId = id;
-    $("#detailAvatar").textContent = initials(s.name);
-    $("#detailName").textContent = s.name;
-    $("#detailClass").textContent = s.className;
-    $("#detailPoints").textContent =
-      Number(s.points).toLocaleString("id-ID") + " poin";
-    $("#detailNote").textContent = s.note || "Belum ada catatan.";
-    $("#detailBackdrop").classList.add("open");
+function getRewardData() {
+  const fallback = {
+    points: { target: 100 },
+    rewards: []
+  };
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("ngaji-quest-settings-demo-v1")
+    );
+
+    return {
+      points: saved?.points || fallback.points,
+      rewards: Array.isArray(saved?.rewards)
+        ? saved.rewards
+        : fallback.rewards
+    };
+  } catch {
+    return fallback;
   }
+}
+
+function getClueData(studentId) {
+  const today = new Date().toLocaleDateString("en-CA");
+  const key = "ngaji-quest-clue-demo-v1";
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    return saved[studentId]?.date === today
+      ? Number(saved[studentId].used || 0)
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function renderStudentRewards(student) {
+  const settings = getRewardData();
+  const target = Math.max(1, Number(settings.points.target) || 100);
+  const available = settings.rewards.filter(
+    reward => reward.active && Number(reward.stock) > 0
+  );
+
+  const percent = Math.min(
+    100,
+    Math.max(0, Math.round((student.points / target) * 100))
+  );
+
+  $("#detailProgressPercent").textContent = percent + "%";
+  $("#detailProgressBar").style.width = percent + "%";
+
+  $("#detailProgressText").textContent =
+    student.points >= target
+      ? "Target poin tercapai! Santri sudah memenuhi target hadiah."
+      : `Tersisa ${Math.max(0, target - student.points)} poin untuk mencapai target utama.`;
+
+  const used = getClueData(student.id);
+  $("#detailClueCount").textContent =
+    `${Math.max(0, 3 - used)} dari 3 clue tersedia`;
+
+  const list = $("#studentRewardList");
+
+  if (!available.length) {
+    list.innerHTML = `
+      <div class="student-reward-empty">
+        <span>🎁</span>
+        <strong>Belum ada hadiah tersedia</strong>
+        <small>Guru dapat menambahkan hadiah melalui Pengaturan.</small>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = available.map(reward => {
+    const cost = Number(reward.cost) || 0;
+    const unlocked = student.points >= cost;
+    const progress = Math.min(
+      100,
+      Math.max(0, Math.round((student.points / Math.max(1, cost)) * 100))
+    );
+
+    return `
+      <button class="student-reward-card" type="button"
+        data-student-reward="${escapeHtml(reward.id)}">
+        <span class="student-reward-icon">${escapeHtml(reward.icon)}</span>
+        <span class="student-reward-copy">
+          <strong>${escapeHtml(reward.name)}</strong>
+          <small>${cost.toLocaleString("id-ID")} poin · Stok ${Number(reward.stock)}</small>
+          <span class="student-reward-progress">
+            <i style="width:${progress}%"></i>
+          </span>
+          <small class="${unlocked ? "reward-unlocked" : "reward-locked"}">
+            ${unlocked ? "✦ Target tercapai · Lihat detail" : `${progress}% · Belum terbuka`}
+          </small>
+        </span>
+        <span class="student-reward-arrow">›</span>
+      </button>`;
+  }).join("");
+}
+
+function openRewardDetail(rewardId) {
+  const student = students.find(x => x.id === selectedId);
+  if (!student) return;
+
+  const settings = getRewardData();
+  const reward = settings.rewards.find(x => x.id === rewardId);
+  if (!reward) return;
+
+  const cost = Number(reward.cost) || 0;
+  const points = Number(student.points) || 0;
+  const percent = Math.min(100, Math.max(0, Math.round(points / Math.max(1, cost) * 100)));
+
+  $("#rewardDetailIcon").textContent = reward.icon || "🎁";
+  $("#rewardDetailName").textContent = reward.name;
+  $("#rewardDetailDescription").textContent =
+    points >= cost
+      ? `${student.name} sudah mencapai target poin untuk hadiah ini.`
+      : `Kumpulkan ${Math.max(0, cost - points)} poin lagi untuk membuka hadiah ini.`;
+
+  $("#rewardDetailCost").textContent = cost.toLocaleString("id-ID") + " poin";
+  $("#rewardDetailStock").textContent = Number(reward.stock);
+  $("#rewardDetailProgressBar").style.width = percent + "%";
+  $("#rewardDetailProgressText").textContent =
+    `${points.toLocaleString("id-ID")} / ${cost.toLocaleString("id-ID")} poin`;
+
+  $("#rewardDetailBackdrop").classList.add("open");
+}
+
+function openDetail(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+
+  selectedId = id;
+  $("#detailAvatar").textContent = initials(s.name);
+  $("#detailName").textContent = s.name;
+  $("#detailClass").textContent = s.className;
+  $("#detailPoints").textContent =
+    Number(s.points).toLocaleString("id-ID");
+  $("#detailNote").textContent = s.note || "Belum ada catatan.";
+
+  renderStudentRewards(s);
+  $("#detailBackdrop").classList.add("open");
+}
+
 
   function closeDetail() {
     $("#detailBackdrop").classList.remove("open");
@@ -215,6 +346,24 @@
   }
 
   function bind() {
+    $("#studentRewardList").addEventListener("click", e => {
+  const card = e.target.closest("[data-student-reward]");
+  if (card) openRewardDetail(card.dataset.studentReward);
+});
+
+$("#closeRewardDetail").addEventListener("click", () => {
+  $("#rewardDetailBackdrop").classList.remove("open");
+});
+
+$("#rewardDetailOk").addEventListener("click", () => {
+  $("#rewardDetailBackdrop").classList.remove("open");
+});
+
+$("#rewardDetailBackdrop").addEventListener("click", e => {
+  if (e.target === $("#rewardDetailBackdrop")) {
+    $("#rewardDetailBackdrop").classList.remove("open");
+  }
+});
     $("#addStudentTop").addEventListener("click", () => openModal());
     $("#addStudentPanel").addEventListener("click", () => openModal());
 
@@ -279,6 +428,7 @@
     });
 
     document.addEventListener("keydown", e => {
+       $("#rewardDetailBackdrop").classList.remove("open");
       if (e.key === "Escape") {
         closeModal();
         closeDetail();
