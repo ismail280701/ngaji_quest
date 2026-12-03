@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071B3A">
+  <title>Buat Lembaga — Ngaji Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 22px;
+      display: grid; place-items: center;
+      background: #f5f7fb; color: #17253d;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+    .card {
+      width: min(100%, 440px); background: white;
+      padding: 30px; border-radius: 20px;
+      box-shadow: 0 15px 50px #071b3a12;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      color: #071b3a; font-size: 19px; font-weight: 800;
+      margin-bottom: 35px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: #d4af5f; color: #071b3a;
+    }
+    .eyebrow {
+      color: #b08b42; font-size: 9px;
+      font-weight: 800; letter-spacing: 1.5px;
+    }
+    h1 { color: #071b3a; font-size: 24px; margin: 10px 0; }
+    .description {
+      color: #8491a3; font-size: 12px; line-height: 1.8;
+      margin-bottom: 25px;
+    }
+    label {
+      display: block; color: #526178;
+      font-size: 11px; font-weight: 700; margin-bottom: 8px;
+    }
+    input {
+      width: 100%; padding: 14px;
+      border: 1px solid #e2e7ef; border-radius: 10px;
+      font: inherit; font-size: 12px; outline: none;
+    }
+    input:focus {
+      border-color: #d4af5f;
+      box-shadow: 0 0 0 3px #d4af5f20;
+    }
+    button {
+      width: 100%; margin-top: 17px; padding: 14px;
+      border: 0; border-radius: 10px;
+      background: #071b3a; color: white;
+      font: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .message {
+      display: none; margin-top: 15px; padding: 12px;
+      border-radius: 9px; font-size: 11px; line-height: 1.6;
+    }
+    .message.error { display: block; color: #a33; background: #fff0f0; }
+    .message.success { display: block; color: #176b4d; background: #eaf8f1; }
+    .foot {
+      color: #9aa5b4; font-size: 10px;
+      line-height: 1.7; text-align: center; margin-top: 23px;
+    }
+    @media(max-width:480px) {
+      .card { padding: 24px 20px; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <span class="brand-icon">NQ</span>
+      <span>Ngaji<span style="color:#d4af5f">Quest</span></span>
+    </div>
+
+    <div class="eyebrow">LANGKAH PERTAMA</div>
+    <h1>Buat Lembaga Anda</h1>
+    <p class="description">
+      Sebelum menggunakan dashboard, daftarkan nama lembaga
+      atau tempat Anda mengajar. Anda akan otomatis menjadi
+      pemilik lembaga tersebut.
+    </p>
+
+    <form id="institutionForm">
+      <label for="institutionName">Nama lembaga</label>
+      <input
+        id="institutionName"
+        type="text"
+        maxlength="100"
+        minlength="2"
+        placeholder="Contoh: TPQ Al-Ikhlas"
+        autocomplete="organization"
+        required
+      >
+      <button id="submitButton" type="submit">
+        Buat Lembaga & Lanjutkan
+      </button>
+    </form>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <p class="foot">
+      Nama lembaga dapat digunakan untuk mengelola data
+      santri, kelas, kuis, poin, dan hadiah.
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/setup-institution.js"></script>
+</body>
+</html>
