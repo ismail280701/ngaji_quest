@@ -328,80 +328,74 @@ function getPointValues() {
 }
 
 
-function renderBoard() {
-  const main = $("#presentationMain");
 
-  if (!currentPresentation || !main) {
+function renderBoard() {
+  if (!currentPresentation) {
     toast("Sesi permainan tidak ditemukan.", "error");
     return;
   }
 
-  main.classList.remove("game-question-main");
+  const boardView = $("#gameBoardView");
+  const questionView = $("#gameQuestionView");
+  const board = $("#gameNumberBoard");
 
-  main.innerHTML = `
-    <div class="game-board-heading">
-      <div class="presentation-kicker">
-        ${esc(currentPresentation.quiz.title)}
-      </div>
-      <h1>Pilih Nomor Pertanyaan</h1>
-      <p>Ketuk salah satu nomor untuk membuka soal.</p>
-    </div>
+  // Tampilkan papan nomor, sembunyikan tampilan soal
+  boardView.hidden = false;
+  questionView.hidden = true;
 
-    <div class="game-number-board">
-      ${currentPresentation.quiz.questions.map((q, i) => {
-        const solved = gameState.solved[q.id];
-        const closed = gameState.closed[q.id];
+  $("#gameBoardTitle").textContent = currentPresentation.quiz.title;
 
-        return `
-          <button
-            type="button"
-            class="game-number ${solved ? "solved" : ""} ${closed ? "closed" : ""}"
-            data-question-index="${i}">
-            ${String(i + 1).padStart(2, "0")}
-            <small>
-              ${solved ? "Selesai" : closed ? "Ditutup" : "Belum"}
-            </small>
-          </button>
-        `;
-      }).join("")}
-    </div>
+  // Buat tombol nomor soal
+  board.innerHTML = currentPresentation.quiz.questions.map((q, i) => {
+    const solved = gameState.solved[q.id];
+    const closed = gameState.closed[q.id];
 
-    <div class="game-board-footer">
-      <button type="button" class="quiz-outline-btn" id="backToLibrary">
-        Keluar Permainan
+    return `
+      <button
+        type="button"
+        class="game-number ${solved ? "solved" : ""} ${closed ? "closed" : ""}"
+        data-question-index="${i}">
+        ${String(i + 1).padStart(2, "0")}
+        <small>
+          ${solved ? "Selesai" : closed ? "Ditutup" : "Belum"}
+        </small>
       </button>
-    </div>
-  `;
+    `;
+  }).join("");
 
-  // Satu event listener untuk seluruh tombol nomor
-  main.onclick = function(event) {
-    const numberButton = event.target.closest("[data-question-index]");
+  // Klik nomor untuk membuka soal
+  board.onclick = function(event) {
+    const button = event.target.closest("[data-question-index]");
 
-    if (numberButton) {
-      const index = Number(numberButton.dataset.questionIndex);
+    if (!button) return;
 
-      if (
-        Number.isInteger(index) &&
-        index >= 0 &&
-        index < currentPresentation.quiz.questions.length
-      ) {
-        currentQuestionIndex = index;
-        renderPresentation();
-      }
+    const index = Number(button.dataset.questionIndex);
 
-      return;
+    if (
+      Number.isInteger(index) &&
+      index >= 0 &&
+      index < currentPresentation.quiz.questions.length
+    ) {
+      currentQuestionIndex = index;
+      renderPresentation();
     }
+  };
 
-    if (event.target.closest("#backToLibrary")) {
-      if (confirm("Keluar dari permainan?")) {
-        finishPresentation();
-      }
+  // Tombol keluar permainan
+  $("#backToLibrary").onclick = function() {
+    if (confirm("Keluar dari permainan?")) {
+      finishPresentation();
     }
   };
 }
 
 
+
 function renderPresentation() {
+  // Tampilkan tampilan soal, sembunyikan papan nomor
+  $("#gameBoardView").hidden = true;
+  $("#gameQuestionView").hidden = false;
+
   const item = currentItem();
   const total = currentPresentation.quiz.questions.length;
 
