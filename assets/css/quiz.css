@@ -341,3 +341,35 @@
     flex: 1 1 100%;
   }
 }
+
+/* PERBAIKAN KLIK PAPAN NOMOR SOAL */
+
+#presentationMain {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.game-number-board {
+  position: relative;
+  z-index: 5;
+}
+
+.game-number {
+  position: relative;
+  z-index: 6;
+  display: block;
+  width: 100%;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.game-number small {
+  pointer-events: none;
+}
+
+.game-board-footer {
+  position: relative;
+  z-index: 5;
+}
