@@ -18,9 +18,6 @@ const defaultData = {
     wrong: 5,
     target: 100
   },
-  gameplay: {
-    allowMultipleAttempts: true
-  },
   rewards: [
     { id:"r1", name:"Paket Jajanan", icon:"🍔", cost:100, stock:5, active:true },
     { id:"r2", name:"Cokelat Favorit", icon:"🍫", cost:100, stock:8, active:true },
@@ -51,10 +48,6 @@ const defaultData = {
 return {
   institution: { ...defaultData.institution, ...(parsed.institution || {}) },
   points: { ...defaultData.points, ...(parsed.points || {}) },
-  gameplay: {
-    ...defaultData.gameplay,
-    ...(parsed.gameplay || {})
-  },
   rewards: Array.isArray(parsed.rewards)
     ? parsed.rewards
     : cloneDefault().rewards
@@ -102,7 +95,6 @@ return {
     $("#wrongPoints").value = data.points.wrong;
     $("#targetPoints").value = data.points.target;
     $("#overviewTarget").textContent = data.points.target + " Poin";
-    $("#allowMultipleAttempts").checked = data.gameplay?.allowMultipleAttempts !== false;
   }
 
   function renderRewards() {
@@ -200,8 +192,6 @@ return {
     }
 
     data.points = { correct, wrong, target };
-    data.gameplay = {
-  allowMultipleAttempts: $("#allowMultipleAttempts").checked};
     saveData();
     renderPoints();
     toast("Pengaturan poin contoh berhasil disimpan.");
