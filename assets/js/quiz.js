@@ -83,14 +83,30 @@
     if (userError) throw userError;
     if (!userData.user) throw new Error("Sesi login tidak ditemukan.");
 
-    currentUserId = userData.user.id;
-    const membership = window.NGQ_MEMBERSHIP;
 
-    if (!membership?.institution_id) {
-      throw new Error("Data keanggotaan lembaga belum tersedia. Muat ulang halaman.");
-    }
+currentUserId = userData.user.id;
 
-    institutionId = membership.institution_id;
+// Ambil keanggotaan langsung dari Supabase.
+const { data: memberships, error: membershipError } = await client
+  .from("institution_members")
+  .select("institution_id, role, status, created_at")
+  .eq("user_id", currentUserId)
+  .eq("status", "active")
+  .order("created_at", { ascending: true })
+  .limit(1);
+
+if (membershipError) throw membershipError;
+
+if (!memberships || memberships.length === 0) {
+  throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
+}
+
+institutionId = memberships[0].institution_id;
+
+if (!institutionId) {
+  throw new Error("ID lembaga tidak ditemukan.");
+}
+
 
     $("#quizUserEmail").textContent = userData.user.email || "Akun aktif";
     $("#quizMenuEmail").textContent = userData.user.email || "-";
