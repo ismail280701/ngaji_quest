@@ -377,11 +377,17 @@
         if (error) throw error;
         toast("Informasi kuis berhasil diperbarui.");
       } else {
-        const { data, error } = await client.from("quizzes")
-          .insert(payload).select("id").single();
-        if (error) throw error;
-        selectedId = data.id;
-        toast("Kuis berhasil dibuat.");
+const { data, error } = await client.rpc("create_quiz", {
+  _institution_id: institutionId,
+  _title: payload.title,
+  _category: payload.category,
+  _description: payload.description
+});
+
+if (error) throw error;
+
+selectedId = data;
+toast("Kuis berhasil dibuat.");
       }
 
       await loadQuizzes();
