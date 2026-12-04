@@ -91,24 +91,6 @@
     }
 
     institutionId = membership.institution_id;
-    const { data: roleCheck, error: roleError } = await client.rpc(
-  "has_institution_role",
-  {
-    _institution_id: institutionId,
-    _roles: ["owner", "admin", "teacher"]
-  }
-);
-
-alert(
-  "DIAGNOSTIK NGAJI QUEST\n\n" +
-  "Email: " + userData.user.email + "\n" +
-  "User ID: " + currentUserId + "\n" +
-  "Institution ID: " + institutionId + "\n" +
-  "Role: " + membership.role + "\n" +
-  "Status: " + membership.status + "\n" +
-  "Pemeriksaan role: " + roleCheck + "\n" +
-  "Error: " + (roleError?.message || "Tidak ada")
-);
 
     $("#quizUserEmail").textContent = userData.user.email || "Akun aktif";
     $("#quizMenuEmail").textContent = userData.user.email || "-";
